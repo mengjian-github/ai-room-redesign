@@ -202,6 +202,14 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/api/")) {
+      const { handleApi } = await import("./backend/api.mjs");
+      const apiResponse = await handleApi(request, env, ctx);
+      const apiHeaders = new Headers(apiResponse.headers);
+      apiHeaders.set("Cache-Control", "no-store");
+      return new Response(apiResponse.body, { status: apiResponse.status, headers: apiHeaders });
+    }
     const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);

@@ -6,30 +6,59 @@
 // footer's own words. A component never writes a sentence inline.
 //
 // How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// (siteConfig.language) and passes `uiStringsFor(language)` to its
+// "use client" tool as a prop; the tool renders `t.someKey`. This module
+// imports nothing, so a client component that imports it ships only these
+// strings, never lib/site-config.json.
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  // The wall recolor tool
+  toolTitle: "Wall color editor",
+  choosePhoto: "Choose photo",
+  dropHere: "Drop a room photo here, or",
+  trySample: "Try the sample room",
+  startRecolor: "Add a room photo to start",
+  recolorReady: "Pick a color, then tap a wall",
+  working: "Reading your photo…",
+  tapHint: "Tap the wall in your photo to paint it",
+  colorLabel: "Paint color",
+  brushAdd: "Add",
+  brushErase: "Erase",
+  undo: "Undo",
+  reset: "Start over",
+  compare: "Compare",
+  before: "Before",
+  after: "After",
+  exportPng: "Export a clean PNG",
+  exportWorking: "Preparing PNG…",
+  statusReady: "Photo loaded. Tap a wall to paint it.",
+  statusEmpty: "Choose a photo to begin.",
+  statusExported: "PNG saved. Your photo never left this device.",
+  errorType: "That file isn't a JPG, PNG or WebP photo.",
+  errorDecode: "This photo couldn't be read. Try another file.",
+  errorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  exportError: "The PNG couldn't be prepared. Try again.",
+  // Contact form
+  contactName: "Your name",
+  contactEmail: "Your email",
+  contactMessage: "Your message",
+  contactSend: "Send message",
+  contactSending: "Sending…",
+  contactOk: "Message stored. The owner reads every message and replies by email.",
+  contactFail: "The message couldn't be stored. Please try again in a moment.",
+  contactInvalid: "Add your email and a short message first.",
+  // Chrome
+  menuOpen: "Menu",
+  skipToContent: "Skip to content",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;
 export type UiStrings = Record<UiStringKey, string>;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
-};
+/** Each secondary language, keyed by its locale code. The site is
+ * English-only this version, so the map stays empty. */
+const translations: Record<string, Partial<UiStrings>> = {};
 
 /** The strings of one language, the primary text filling any key it lacks. */
 export function uiStringsFor(language: string): UiStrings {

@@ -1,1 +1,8 @@
-{}
+{
+  "/images/sample-room.png": {
+    "src": "/images/derived/share/sample-room.6baa1870.1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "sha": "6baa1870ba9af7f0e5ce65207cb9009568abb042a82fa7d94b263eef969ca8a8"
+  }
+}

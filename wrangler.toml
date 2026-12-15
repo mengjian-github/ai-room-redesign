@@ -42,6 +42,11 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-4f5313d1-014-ai-room-redesig.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "ai-room-redesign-preview"
+database_id = "3493168c-9e0c-4236-a891-fc84ba0f43e6"
+
 [env.production]
 name = "ai-room-redesign"
 workers_dev = true
@@ -61,3 +66,8 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-4f5313d1-014-ai-room-redesig.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "ai-room-redesign-production"
+database_id = "ac5f97e4-a63f-4a87-9d4f-8f325276a65d"

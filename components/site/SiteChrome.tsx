@@ -1,36 +1,47 @@
-// The site's shared header and footer. A server component: it reads the site's
-// own config (brand, nav, footer groups) and renders the chrome every page
-// composes from. No sign-in and no checkout control anywhere: this site
-// launches free first, and its one paid feature has no purchase path today.
-// The phone menu is a details/summary drawer, so it needs no client script.
+"use client";
+// The site's own chrome: header (logo, compact nav, phone drawer) and footer
+// (brand colour band, the footer groups, the smallprint). The chrome contract
+// applies: SiteHeader takes config: SiteConfig, paints config.brandLogo as
+// img.brand-logo, sets aria-current from usePathname (currentPath optional),
+// and SiteFooter renders config.footerGroups.
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import siteConfig from "@/lib/site-config.json";
+import type { SiteConfig } from "@/lib/site-config";
 
-type NavLink = { label: string; href: string };
+type ChromeProps = { config: SiteConfig; currentPath?: string };
 
-function brandMark() {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/logo.svg" alt="" width={30} height={30} />;
+function isCurrent(href: string, current: string): boolean {
+  if (href === "/") return current === "/" || current === "";
+  return current === href || current === href.replace(/\/$/, "");
 }
 
-export function SiteHeader() {
-  const nav: NavLink[] = siteConfig.nav ?? [];
+export function SiteHeader({ config, currentPath }: ChromeProps) {
+  const pathname = usePathname();
+  const current = currentPath ?? pathname ?? "";
   return (
     <header className="rr-header">
       <div className="rr-header-inner">
-        <Link href="/" className="rr-brand" aria-label={siteConfig.brandName}>
-          {brandMark()}
-          <span className="rr-brand-name">{siteConfig.brandName}</span>
+        <Link href="/" className="rr-brand" aria-label={config.brandName}>
+          {config.brandLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
+          ) : null}
+          <span>{config.brandName}</span>
         </Link>
         <nav className="rr-nav" aria-label="Main">
-          {nav.map((link) => (
-            <Link key={link.href} href={link.href} className="rr-nav-link">
-              {link.label}
+          {config.nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rr-nav-link"
+              aria-current={isCurrent(item.href, current) ? "page" : undefined}
+            >
+              {item.label}
             </Link>
           ))}
         </nav>
         <div className="rr-header-end">
-          <Link href="/" className="rr-cta-link">
+          <Link href="/#tool" className="rr-cta-link">
             Open the editor
           </Link>
           <details className="rr-menu">
@@ -39,12 +50,12 @@ export function SiteHeader() {
               <span className="rr-menu-label">Menu</span>
             </summary>
             <nav className="rr-mobile-nav" aria-label="Menu">
-              {nav.map((link) => (
-                <Link key={link.href} href={link.href} className="rr-mobile-link">
-                  {link.label}
+              {config.nav.map((item) => (
+                <Link key={item.href} href={item.href} className="rr-mobile-link">
+                  {item.label}
                 </Link>
               ))}
-              <Link href="/" className="rr-mobile-link rr-mobile-cta">
+              <Link href="/#tool" className="rr-mobile-link rr-mobile-cta">
                 Open the editor
               </Link>
             </nav>
@@ -55,38 +66,38 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
-  const groups = siteConfig.footerGroups ?? [];
+export function SiteFooter({ config }: ChromeProps) {
   return (
     <footer className="rr-footer">
       <div className="rr-footer-inner">
         <div className="rr-footer-brand">
           <Link href="/" className="rr-brand">
-            {brandMark()}
-            <span className="rr-brand-name">{siteConfig.brandName}</span>
+            {config.brandLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
+            ) : null}
+            <span className="rr-brand-name">{config.brandName}</span>
           </Link>
-          <p className="rr-footer-note">{siteConfig.footerNote}</p>
+          {config.footerNote ? <p className="rr-footer-note">{config.footerNote}</p> : null}
         </div>
-        <div className="rr-footer-groups">
-          {groups.map((group) => (
-            <div key={group.title} className="rr-footer-group">
-              <h2 className="rr-footer-title">{group.title}</h2>
-              <ul className="rr-footer-links">
-                {group.links.map((link: NavLink) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className="rr-footer-link">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        {(config.footerGroups ?? []).map((group) => (
+          <div key={group.title}>
+            <h2 className="rr-footer-title">{group.title}</h2>
+            <ul className="rr-footer-links">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="rr-footer-link">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
       <div className="rr-footer-smallprint">
         <p>
-          © {new Date().getFullYear()} {siteConfig.brandName}. The free editor runs on your device;
+          © {new Date().getFullYear()} {config.brandName}. The free editor runs on your device;
           photos never leave your browser.
         </p>
       </div>

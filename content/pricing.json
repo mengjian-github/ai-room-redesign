@@ -3,48 +3,6 @@
   "description": "Free local recoloring, Restyle from $4 for your first month, Studio and a 24-Hour Pass. Compare plans for whole-room AI restyling and cancel anytime.",
   "h1": "Pricing for Room Redesign AI",
   "heroText": "Two different jobs, two kinds of plans. The wall recoloring editor is free for everyone; the plans below sell whole-room AI restyling for a redesign that goes beyond changing surface colors — see [how AI room restyling works](/ai-room-restyling/).",
-  "ctas": [
-    {
-      "label": "Get 30 restyles a month",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "restyle",
-      "provider": "stripe"
-    },
-    {
-      "label": "Restyle yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "restyle-annual",
-      "provider": "stripe"
-    },
-    {
-      "label": "Get 100 restyles a month",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Studio yearly",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-annual",
-      "provider": "stripe"
-    },
-    {
-      "label": "Buy the 24-Hour Pass",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "day-pass",
-      "provider": "stripe"
-    }
-  ],
   "sections": [
     {
       "id": "plans",

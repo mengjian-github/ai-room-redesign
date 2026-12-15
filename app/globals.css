@@ -49,8 +49,11 @@
 /* Skip link */
 .rr-skip {
   position: absolute;
-  left: -9999px;
-  top: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   z-index: 50;
   background: var(--accent);
   color: var(--on-accent);
@@ -59,14 +62,22 @@
   font-weight: 600;
   text-decoration: none;
 }
-.rr-skip:focus { left: 0; }
+.rr-skip:focus {
+  position: fixed;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: auto;
+  block-size: auto;
+  clip-path: none;
+  white-space: normal;
+}
 
 /* Header */
 .rr-header { background: var(--background); border-bottom: 1px solid var(--line); }
 .rr-header-inner {
-  max-inline-size: 1120px;
+  inline-size: min(var(--ss-feature, 1200px), 100% - 2 * var(--ss-gutter, 24px));
   margin-inline: auto;
-  padding: 12px 24px;
+  padding: 12px 0;
   display: flex;
   align-items: center;
   gap: 32px;
@@ -191,6 +202,7 @@
 }
 .rr-eyebrow-only {
   position: absolute;
+  inset-inline-start: var(--ss-gutter, 24px);
   inline-size: 1px;
   block-size: 1px;
   overflow: hidden;
@@ -264,9 +276,9 @@
 /* Footer — the brand colour band */
 .rr-footer { background: var(--accent-deep); color: var(--on-accent); margin-block-start: var(--ss-section); }
 .rr-footer-inner {
-  max-inline-size: 1120px;
+  inline-size: min(var(--ss-feature, 1200px), 100% - 2 * var(--ss-gutter, 24px));
   margin-inline: auto;
-  padding: 44px 24px 36px;
+  padding: 44px 0 36px;
   display: grid;
   grid-template-columns: 1.3fr repeat(auto-fit, minmax(170px, 1fr));
   gap: 36px;

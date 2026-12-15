@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Section, Faq, inline } from "@/components/Layout";
 import type { PageSection, PageContent } from "@/lib/content";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { siteConfig } from "@/lib/site-config";
 
 /** Copy as the plan wrote it: a paragraph per blank-line block, links live. */
 export function paras(body: string): ReactNode[] {
@@ -80,11 +81,11 @@ export function PageShell({ children }: { children: ReactNode }) {
       <a href="#main" className="rr-skip">
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main">
         <article>{children}</article>
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

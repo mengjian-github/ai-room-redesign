@@ -1,0 +1,180 @@
+{
+  "title": "Room Redesign AI: Free Private Wall Color Editor",
+  "description": "Try paint colors on your own room photo without uploading it. Free browser recoloring with a paint palette and PNG export; optional AI room restyling on paid plans.",
+  "h1": "Room redesign AI, free in your browser",
+  "heroText": "Tap a wall in your room photo, pick a new color, and see it recolored with the original shadows and texture kept. Everything runs on your device: no account, no upload, and local color editing, not generative AI.",
+  "ctas": [
+    {
+      "label": "Compare restyle plans",
+      "href": "/pricing/",
+      "primary": false
+    },
+    {
+      "label": "Contact the owner",
+      "href": "/contact/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "The editor",
+      "body": "Give the editor a room photo from your device — JPG, PNG or WebP, up to 20 MB — or open the built-in sample first. You mark the surface, try palette colors one after another, and export a clean PNG. Nothing leaves your device at any step."
+    },
+    {
+      "id": "scope",
+      "title": "What changes, what doesn't",
+      "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable.",
+      "items": [
+        {
+          "title": "Only the mask you confirm",
+          "body": "Your tap builds a color mask covering the connected area of similar color; brush strokes add to it and erasing trims it back. Pixels outside the mask are never touched, so trim, floor and furniture keep their own colors."
+        },
+        {
+          "title": "Shadows and texture survive",
+          "body": "The recolor keeps each surface's original shading and texture, so a lit corner still reads brighter and a textured wall still looks textured. You see a color as it would sit in the room's own light, not as a flat fill."
+        },
+        {
+          "title": "Not generative AI",
+          "body": "Local color editing cannot move furniture, repaint the ceiling on its own or invent objects, and it never claims to. Changing the whole room needs generative restyling, which is a separate paid feature: see [AI room restyling](/ai-room-restyling/)."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How a recolor works",
+      "body": "Five short steps, all on your device. Most walls take under a minute.",
+      "steps": [
+        {
+          "title": "Choose a room photo",
+          "body": "Pick a photo from your device, or open the sample room to practice on before you use your own."
+        },
+        {
+          "title": "Tap the wall",
+          "body": "One tap selects the connected area of similar color — the color mask — without tracing edges by hand."
+        },
+        {
+          "title": "Refine the edges",
+          "body": "Brush in what the tap missed, erase what it over-reached, and undo any stroke. Edge refinement stays manual, so you decide exactly where the new color stops."
+        },
+        {
+          "title": "Compare colors",
+          "body": "Try swatches from the paint palette one after another and flip between the before and after views with the slider."
+        },
+        {
+          "title": "Export a PNG",
+          "body": "Save an unwatermarked PNG straight from your browser, ready to show the household or the paint shop."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Honest limits",
+      "body": "Every editor has edges. These are this tool's color limitations, stated plainly.",
+      "items": [
+        {
+          "title": "Uneven lighting and heavy texture",
+          "body": "Strong sunlight, shadowed corners or rough texture can split one wall into several color regions. Brush those regions into the same mask and the wall recolors as one."
+        },
+        {
+          "title": "Very dark or blown-out photos",
+          "body": "If a surface is nearly black or pure white, there is little color information to replace. Shoot in even light for the cleanest mask."
+        },
+        {
+          "title": "No gloss or sheen preview",
+          "body": "The preview shows color, not finish. Two paints of the same color but different sheen look identical here, so check the finish label when you buy."
+        },
+        {
+          "title": "One mask per color",
+          "body": "A mask covers surfaces of one color. A room with differently colored walls gets a separate pass per wall, all in the same session."
+        },
+        {
+          "title": "A modern browser helps",
+          "body": "Recoloring runs in current desktop and mobile browsers; on older hardware a very large photo may take a moment to load."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will the color on my screen match the paint I buy?",
+      "answer": "Not exactly. Screens differ, and a room's lighting shifts how paint reads once it is up. Use the preview to compare colors against each other, then buy the smallest sample pot of your favorite and test it on the wall itself."
+    },
+    {
+      "question": "Can I recolor furniture, cabinets or doors?",
+      "answer": "Yes. The tool recolors any surface you can mask, on any room photo. Soft furnishings with deep texture are the hardest to select cleanly, so expect to spend more time with the brush on those."
+    },
+    {
+      "question": "Does the free editor ever ask me to pay?",
+      "answer": "No. Recoloring and export are free, with no sign-in and no daily count. The only paid thing on this site is generative restyling, which rebuilds the whole room in the cloud. Compare plans on the [pricing page](/pricing/)."
+    },
+    {
+      "question": "Does it work on a phone?",
+      "answer": "Yes. The editor runs in current mobile browsers, and nothing about the workflow changes: tap, refine, compare and export, all on the device."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Room Redesign AI",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Organization",
+        "name": "Room Redesign AI",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Room Redesign AI",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web browser",
+        "description": "Free browser-based wall color editor for room photos: tap-to-select color mask, palette swatches, before/after slider and local PNG export.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Will the color on my screen match the paint I buy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not exactly. Screens differ, and a room's lighting shifts how paint reads once it is up. Use the preview to compare colors against each other, then buy the smallest sample pot of your favorite and test it on the wall itself."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I recolor furniture, cabinets or doors?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The tool recolors any surface you can mask, on any room photo. Soft furnishings with deep texture are the hardest to select cleanly, so expect to spend more time with the brush on those."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the free editor ever ask me to pay?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Recoloring and export are free, with no sign-in and no daily count. The only paid thing on this site is generative restyling, which rebuilds the whole room in the cloud."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on a phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The editor runs in current mobile browsers, and nothing about the workflow changes: tap, refine, compare and export, all on the device."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

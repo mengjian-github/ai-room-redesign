@@ -1,0 +1,55 @@
+{
+  "title": "Refund and Cancellation Policy | Room Redesign AI",
+  "description": "How to cancel a Room Redesign AI plan and when a refund is possible, for subscriptions, yearly plans and the 24-Hour Pass.",
+  "h1": "Refunds and cancellations",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "policy",
+      "title": "When money comes back",
+      "body": "Subscriptions and yearly plans can be cancelled at any time. Cancellation stops future renewals and keeps your access until the end of the period you paid for. A refund is possible when you are charged after cancelling, when a purchase was made in error within 48 hours and none of the plan's generations have been used, or when the service cannot deliver what the plan promises and we cannot fix it. A month with generations spent, or a 24-Hour Pass once its 30 generations have started, is delivered work and is not refunded. Ask through the [contact form](/contact/)."
+    },
+    {
+      "id": "refunded",
+      "title": "What is not refunded",
+      "body": "Results are delivered the moment each generation finishes, so a used generation is not refundable, and neither is a plan kept past its billing date without cancelling. Cloud restyling is a visualization: [what it can and cannot change](/ai-room-restyling/) is on that page before you buy."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I cancel?",
+      "answer": "Use the account you signed in with, cancel the subscription there, and the renewal stops immediately. You keep your generations until the end of the period you paid for. The [refund policy](/refunds/) covers the money side."
+    },
+    {
+      "question": "Can I get a refund on the 24-Hour Pass?",
+      "answer": "If the pass has not been used, yes, within 48 hours of purchase. Once a generation has run on it, the pass is delivered and the [refund policy](/refunds/) does not return it."
+    },
+    {
+      "question": "What if I was charged twice?",
+      "answer": "Send the two charges' dates through the [contact form](/contact/). A duplicate charge is refunded in full, and it does not affect your plan."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Room Redesign AI",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Refund and Cancellation Policy",
+            "item": "https://site.example/refunds/"
+          }
+        ]
+      }
+    ]
+  }
+}

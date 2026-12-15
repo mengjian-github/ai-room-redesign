@@ -1,0 +1,16 @@
+{
+  "name": "Room Redesign AI",
+  "short_name": "Room Redesign AI",
+  "description": "Recolor walls in your room photo locally in your browser. No sign-up, no uploads, no inference APIs. Refine the mask, compare colors and export a PNG for free.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f2ede3",
+  "theme_color": "#f2ede3",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

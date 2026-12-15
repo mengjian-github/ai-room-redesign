@@ -1,0 +1,14 @@
+{
+  "available": [
+    "/images/paint-moment.png",
+    "/images/sample-room.png",
+    "/images/vision-manifest.json",
+    "/images/entities/cmp-local-recolor.svg",
+    "/images/entities/cmp-cloud-restyles.svg",
+    "/images/entities/cmp-downloads.svg",
+    "/images/entities/cmp-priority.svg",
+    "/images/entities/cmp-commercial.svg",
+    "/images/entities/cmp-renews.svg"
+  ],
+  "missing": []
+}

@@ -1,0 +1,73 @@
+{
+  "title": "Contact Room Redesign AI Support",
+  "description": "Write to the owner of Room Redesign AI about a result that looks wrong, a missing feature, billing or privacy. Use the message form on this page.",
+  "h1": "Contact Room Redesign AI",
+  "heroText": "This page reaches the owner directly through the message form below. There is no ticket queue: a person reads every message and replies as fast as an independent one-person site can.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to write",
+      "body": "Most messages fall into one of these. Whichever yours is, say what you were doing when it happened.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Say which surface you masked, which color you picked, and how the result differed from what you expected."
+        },
+        {
+          "title": "A missing feature or a surface that selects badly",
+          "body": "Feature requests go straight into the owner's decisions, so name the surface and the room type you were working on."
+        },
+        {
+          "title": "Billing and plan questions",
+          "body": "For charges, renewals or cancelling, mention the plan name and roughly when you paid. Many answers are already on the [pricing page](/pricing/)."
+        },
+        {
+          "title": "Privacy and deletion requests",
+          "body": "Ask for correction or deletion of your account data through this form; the [privacy policy](/privacy/) lists exactly what is stored."
+        }
+      ]
+    },
+    {
+      "id": "what-support-cant-do",
+      "title": "What this site cannot help with",
+      "body": "The owner can fix the tool, the plans and your data. A few things sit outside that.",
+      "items": [
+        {
+          "title": "Interior design advice",
+          "body": "This site builds software. It does not offer design consultations or recommend specific paint products."
+        },
+        {
+          "title": "Paint ordering and physical color matching",
+          "body": "The preview is a preview. Ordering samples and matching a physical paint stays between you and your paint shop."
+        },
+        {
+          "title": "Card disputes",
+          "body": "Ask here before disputing a charge: most billing issues resolve faster than a card dispute does. The [refund policy](/refunds/) has the terms."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact",
+            "item": "https://site.example/contact/"
+          }
+        ]
+      }
+    ]
+  }
+}

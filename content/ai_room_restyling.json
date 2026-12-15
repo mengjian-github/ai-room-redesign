@@ -1,0 +1,181 @@
+{
+  "title": "AI Room Redesign from a Photo — Restyling Plans | Room Redesign AI",
+  "description": "Turn one room photo into a fully restyled space with a paid AI plan. The free editor recolors walls on your device; restyling reimagines the whole room.",
+  "h1": "AI room restyling from your photo",
+  "heroText": "Upload one room photo, pick a style, and a cloud model returns the same room fully restyled — furniture, decor and lighting reimagined. Restyling is part of a paid plan: after sign-in, your plan's entitlement is verified before the first generation runs, and no generation is free.",
+  "ctas": [
+    {
+      "label": "See restyling plans",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Restyle a room",
+      "body": "This page is about the paid generation service, not the free editor. You sign in with Google, buy or hold an active plan, and the server checks that entitlement before it spends a generation on your photo. If the check fails, nothing is generated and nothing is charged beyond the plan itself; the button returns you to the [plans page](/pricing/) instead of pretending."
+    },
+    {
+      "id": "scope",
+      "title": "What restyling does that the free editor does not",
+      "body": "The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device. It never invents furniture, because it recolors pixels rather than generating. Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space. Try the [free editor](/) first when color alone answers the question."
+    },
+    {
+      "id": "process",
+      "title": "From photo to restyled room",
+      "body": "Five steps, and each one says what it is doing before it does it.",
+      "steps": [
+        {
+          "title": "Sign in with Google",
+          "body": "Sign-in comes with buying a plan, not before it. Your account only carries the entitlement the server verifies per generation."
+        },
+        {
+          "title": "Choose a plan",
+          "body": "Monthly, yearly or a 24-Hour Pass, priced on the [plans page](/pricing/). No free generation exists; the pass is the cheapest way to try restyling once."
+        },
+        {
+          "title": "Upload one photo",
+          "body": "A JPG PNG WebP file of one room, straight and in daylight where you can. Only a paid generation sends your photo to the server; the [privacy policy](/privacy/) says what happens to it."
+        },
+        {
+          "title": "Pick a style",
+          "body": "One style per generation. Modern, Scandinavian, warm minimalist and other styles appear in the tool; each generation re-renders the whole room."
+        },
+        {
+          "title": "Generate and download",
+          "body": "One photo, one generation. The finished image downloads as a PNG; compare it with your original side by side, a before and after you can show a contractor or a partner."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Limits worth knowing before you buy",
+      "body": "Restyling is a visualization, not a construction document, and its honesty about limits is part of the product.",
+      "items": [
+        {
+          "title": "Allowance",
+          "body": "Each plan carries a monthly or per-pass generation allowance, counted on the [plans page](/pricing/). When it runs out, the tool says so plainly and points to the free device editor."
+        },
+        {
+          "title": "Photo quality",
+          "body": "A dark, blurry or wide-angle photo limits every style. Wall lighting matters even here: lamps, shade and window light shape what the model returns, so a well-lit daylight photo restyles best."
+        },
+        {
+          "title": "Rights",
+          "body": "Upload only rooms you have the right to edit. Restyled output is yours to use, but it is a concept image, not a design or construction plan."
+        },
+        {
+          "title": "Refunds",
+          "body": "A used generation is delivered work and is not refunded; the terms are in the [refund policy](/refunds/)."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Restyling questions",
+      "body": "The questions below cover sign-in, photos and what happens when the allowance ends. The [contact form](/contact/) reaches the owner for anything else."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is there a free AI room redesign?",
+      "answer": "The free tool on the homepage redesigns wall color on your own device, at no cost and with no sign-in. Fully generated restyling runs on a cloud model and is sold, never given free, because each generation costs money to run. There is no free trial generation."
+    },
+    {
+      "question": "Do I need an account to try it?",
+      "answer": "To use the free wall editor, no account at all. For a generated restyle you sign in with Google as part of buying a plan; the server checks your plan before each generation."
+    },
+    {
+      "question": "What happens to my photo?",
+      "answer": "In the free editor, nothing: local processing means the file never leaves your device. For a restyle, the photo goes to the site's server to produce your image, as the [privacy policy](/privacy/) states. It is not used to train anything."
+    },
+    {
+      "question": "My allowance is used up. What now?",
+      "answer": "The tool tells you plainly instead of failing silently. You can wait for the next cycle, move up a plan on the [plans page](/pricing/), or keep editing wall colors free on your device in the meantime."
+    },
+    {
+      "question": "Can it change paint colors too?",
+      "answer": "Yes, a restyle re-renders the walls in its style, but not to an exact paint code. For a precise, true-to-shade wall recolor, use the free editor: it applies real colors with shadows and texture kept."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Room Redesign AI",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "7.99",
+          "priceCurrency": "USD"
+        },
+        "description": "Paid AI room restyling from one photo, plus a free browser-based wall color editor."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there a free AI room redesign?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The free tool on the homepage redesigns wall color on your own device, at no cost and with no sign-in. Fully generated restyling runs on a cloud model and is sold, never given free."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an account to try it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The free wall editor needs no account. For a generated restyle you sign in with Google as part of buying a plan."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to my photo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In the free editor the file never leaves your device. For a restyle, the photo goes to the site's server to produce your image."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "My allowance is used up. What now?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The tool says so plainly. Wait for the next cycle, move up a plan, or keep editing wall colors free on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can it change paint colors too?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A restyle re-renders walls in its style, not to an exact paint code. The free editor applies precise colors with shadows and texture kept."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Room Redesign AI",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AI room restyling",
+            "item": "https://site.example/ai-room-restyling/"
+          }
+        ]
+      }
+    ]
+  }
+}

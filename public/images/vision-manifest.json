@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15T20:59:47.310Z",
+  "assets": {
+    "/images/paint-moment.png": {
+      "path": "/images/paint-moment.png",
+      "width": 1017,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Retail paint colour swatch display with rows of pink and purple sample cards in clear plastic pockets, each labelled with names and codes.",
+      "subjectTags": [
+        "paint-swatches",
+        "colour-samples",
+        "pink",
+        "purple",
+        "display",
+        "hardware-store"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-15T20:59:47.310Z",
+      "sourceEtag": "f95ade93c1e3d732c92dec812889f9d7"
+    },
+    "/images/sample-room.png": {
+      "path": "/images/sample-room.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Empty room with beige walls, dark hardwood flooring, and a wall of windows with white blinds on the left. Sunlight casts blind shadows across one wall.",
+      "subjectTags": [
+        "interior",
+        "living-room",
+        "empty-room",
+        "hardwood-floor",
+        "windows",
+        "daylight"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-15T20:59:47.310Z",
+      "sourceEtag": "31dc60207a714fd48cd5ad940c911539"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-15T20:59:47.310Z"
+  }
+}

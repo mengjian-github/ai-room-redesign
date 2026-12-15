@@ -1,0 +1,81 @@
+{
+  "title": "Privacy Policy: Local Editing and Paid Room Restyling",
+  "description": "How Room Redesign AI handles your room photo: local editing never uploads it, paid restyling sends it to the server, and what your account and payment data are.",
+  "h1": "Room Redesign AI privacy",
+  "heroText": "The essentials first, the detail below: what the free editor keeps on your device, what a paid restyle sends, and how to reach a person about any of it.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "free-editor-data",
+      "title": "The free editor",
+      "body": "The free editor's inputs — your room photo, the color mask and the exported PNG — are processed entirely in your browser. They are never uploaded, and closing the tab leaves nothing behind."
+    },
+    {
+      "id": "paid-restyling-data",
+      "title": "A paid restyle",
+      "body": "A paid restyle runs on a server, so your photo and chosen style leave your device for this site's server and are processed there with a cloud image model (currently OpenAI). They are used only to produce your result.",
+      "items": [
+        {
+          "title": "Retention",
+          "body": "Photos sent for a paid restyle are kept only long enough to complete the request, then discarded."
+        },
+        {
+          "title": "What a purchase records",
+          "body": "Your plan, remaining restyles and billing-cycle dates, so the site can verify your entitlement before each generation."
+        }
+      ]
+    },
+    {
+      "id": "account-and-payments",
+      "title": "Account and payments",
+      "body": "Sign-in uses your Google account email; it identifies your account and delivers receipts and notices. Card details never touch this site — the hosted checkout (Stripe) holds them."
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "The site sets no advertising or tracking cookies. Only the cookies sign-in and checkout need exist, and clearing this site's cookies in your browser withdraws them."
+    },
+    {
+      "id": "rights-and-contact",
+      "title": "Your rights and who runs this site",
+      "body": "You can ask what is stored about you, have it corrected, or have it deleted, through the [contact form](/contact/).",
+      "items": [
+        {
+          "title": "Who runs the site",
+          "body": "Room Redesign AI is an independent site run by its owner, with no company behind it, and is not affiliated with the brands it names."
+        },
+        {
+          "title": "Related policies",
+          "body": "The [terms of service](/terms/) cover acceptable use and liability, and the [refund policy](/refunds/) covers cancellations."
+        }
+      ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Files processed in the cloud are uploaded to the operator's own storage. The switch beside the upload control is on by default: while it is on, a file is kept for at most 7 days, used only to test and improve this tool's quality, shared with no one else, and then deleted automatically with the deletion checked; with it off, the file is deleted as soon as the job finishes. Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privacy",
+            "item": "https://site.example/privacy/"
+          }
+        ]
+      }
+    ]
+  }
+}

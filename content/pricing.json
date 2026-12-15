@@ -1,0 +1,292 @@
+{
+  "title": "Room Redesign AI Pricing: Free Editor and Paid Restyling",
+  "description": "Free local recoloring, Restyle from $4 for your first month, Studio and a 24-Hour Pass. Compare plans for whole-room AI restyling and cancel anytime.",
+  "h1": "Pricing for Room Redesign AI",
+  "heroText": "Two different jobs, two kinds of plans. The wall recoloring editor is free for everyone; the plans below sell whole-room AI restyling for a redesign that goes beyond changing surface colors — see [how AI room restyling works](/ai-room-restyling/).",
+  "ctas": [
+    {
+      "label": "Get 30 restyles a month",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "restyle",
+      "provider": "stripe"
+    },
+    {
+      "label": "Restyle yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "restyle-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Get 100 restyles a month",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Studio yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Buy the 24-Hour Pass",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "day-pass",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Each plan is named for what it does, and cards show today's price first.",
+      "items": [
+        {
+          "title": "Free — for every wall decision",
+          "body": "The [free wall color editor](/) recolors surfaces on your own device at no cost, with no sign-in. It is a real tool, not a trial of the plans below."
+        },
+        {
+          "title": "Restyle — one or two rooms this month · Recommended",
+          "body": "$4 for your first month for new customers, then $7.99/month. 30 whole-room cloud restyles a month with clean, full-resolution downloads."
+        },
+        {
+          "title": "Restyle yearly",
+          "body": "$6.58 a month, billed $79 yearly — save 18% against twelve monthly payments. Same 30 monthly restyles and downloads."
+        },
+        {
+          "title": "Studio — heavy users and client work",
+          "body": "$19.99 a month for 100 whole-room restyles, priority processing, and the right to use paid results in client presentations and property listings."
+        },
+        {
+          "title": "Studio yearly",
+          "body": "$16.58 a month, billed $199 yearly — save 17%. Same 100 monthly restyles, priority and commercial use."
+        },
+        {
+          "title": "24-Hour Pass — one focused project",
+          "body": "$4.99 once for 30 whole-room restyles within 24 hours. It never renews."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "The differences in one table. Checkout is secured by Stripe, and subscriptions cancel anytime.",
+      "table": {
+        "caption": "What each plan includes",
+        "columns": [
+          "Free",
+          "Restyle",
+          "Studio",
+          "24-Hour Pass"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Local wall recoloring",
+              "Included",
+              "Included",
+              "Included"
+            ],
+            "status": "working",
+            "recordKey": "cmp-local-recolor"
+          },
+          {
+            "cells": [
+              "Whole-room cloud restyles",
+              "—",
+              "30 a month",
+              "100 a month"
+            ],
+            "status": "working",
+            "recordKey": "cmp-cloud-restyles"
+          },
+          {
+            "cells": [
+              "Clean full-resolution downloads",
+              "—",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "cmp-downloads"
+          },
+          {
+            "cells": [
+              "Priority processing",
+              "—",
+              "—",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "cmp-priority"
+          },
+          {
+            "cells": [
+              "Commercial use of results",
+              "—",
+              "—",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "cmp-commercial"
+          },
+          {
+            "cells": [
+              "Renews",
+              "Never",
+              "Monthly or yearly",
+              "Monthly or yearly"
+            ],
+            "status": "working",
+            "recordKey": "cmp-renews"
+          }
+        ],
+        "lastCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The answers the checkout page links to, in plain words."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do unused restyles roll over?",
+      "answer": "No. Monthly and yearly subscriptions reset their allowance at each billing cycle, and unused restyles do not carry over. The 24-Hour Pass simply ends 24 hours after purchase."
+    },
+    {
+      "question": "How do I cancel?",
+      "answer": "Cancel in your account's billing settings at any time. You keep access until the end of the period you have already paid for, and nothing bills after that. If a charge looks wrong, the [contact page](/contact/) is fastest."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel. See the [refund policy](/refunds/)."
+    },
+    {
+      "question": "Who gets the $4 first month?",
+      "answer": "New customers, on their first purchase only. If you cancel and come back later, the first month is $7.99 again."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Room Redesign AI plans",
+        "description": "Free local wall recoloring and paid whole-room AI restyling plans: Restyle, Studio and a 24-Hour Pass.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Room Redesign AI"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Restyle",
+            "price": "7.99",
+            "priceCurrency": "USD",
+            "description": "30 whole-room restyles a month; $4 for a new customer's first month"
+          },
+          {
+            "@type": "Offer",
+            "name": "Restyle yearly",
+            "price": "79",
+            "priceCurrency": "USD",
+            "description": "30 whole-room restyles a month, billed yearly"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "19.99",
+            "priceCurrency": "USD",
+            "description": "100 whole-room restyles a month with priority processing and commercial use"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio yearly",
+            "price": "199",
+            "priceCurrency": "USD",
+            "description": "100 whole-room restyles a month, billed yearly"
+          },
+          {
+            "@type": "Offer",
+            "name": "24-Hour Pass",
+            "price": "4.99",
+            "priceCurrency": "USD",
+            "description": "30 whole-room restyles within 24 hours, one-time purchase"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do unused restyles roll over?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Monthly and yearly subscriptions reset their allowance at each billing cycle, and unused restyles do not carry over. The 24-Hour Pass simply ends 24 hours after purchase."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancel in your account's billing settings at any time. You keep access until the end of the period you have already paid for, and nothing bills after that."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who gets the $4 first month?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "New customers, on their first purchase only. If you cancel and come back later, the first month is $7.99 again."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://site.example/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://site.example/pricing/"
+          }
+        ]
+      }
+    ]
+  }
+}

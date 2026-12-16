@@ -1,61 +1,92 @@
+// The pricing page: conventional and scannable — the free plan and the paid
+// restyling tiers side by side, each with what it includes and one call to
+// action, the comparison table from the approved copy, the FAQ below. This
+// version launches free-first: paid restyling is announced, not sold, so its
+// buttons say Coming soon instead of pointing at a checkout that does not
+// exist yet (owner-accounts.md, free-first launch).
 import Link from "next/link";
-import { Section, Plans, PlanCard, inline } from "@/components/Layout";
+import { Section, inline } from "@/components/Layout";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, paras } from "./Site";
+import WeeklyResults from "./WeeklyResults";
+
+/** One buying fact per paid tier — details the cards' lists do not carry. */
+function planNote(title: string): string {
+  return title.startsWith("Restyle — one or two rooms")
+    ? "Coming soon — paid restyling is not on sale yet. When it is: new customers pay $4 for the first month, then $7.99/month, and you can cancel anytime in your account's billing settings, keeping access until the end of the period you paid for."
+    : title === "Restyle yearly"
+      ? "Charged once — a single $79 payment a year, not twelve monthly ones."
+      : title.startsWith("Studio — heavy users")
+        ? "Switch between monthly and yearly at any time; the change applies from your next renewal, never mid-cycle."
+        : title === "Studio yearly"
+          ? "Renews as one $199 charge a year; unused restyles reset each cycle and do not roll over."
+          : "A one-time purchase: pay once, use the 30 restyles within 24 hours, nothing to cancel.";
+}
 
 export default function PricingPage({ content }: NativeRouteProps) {
-  const plans = content.sections.find(s => s.id === "plans");
-  const rest = content.sections.filter(s => s.id !== "plans" && s.id !== "faq");
-  const intro = content.sections.find(s => s.id === "faq");
-  const cards: {title: string; body?: string; items?: string[]}[] = plans?.items ?? [];
-  const hasAnnual = cards.some(card => /yearly/i.test(card.title));
+  const plans = content.sections.find((s) => s.id === "plans");
+  const rest = content.sections.filter((s) => s.id !== "plans");
 
   return (
     <PageShell>
-      <Section id="top" className="rr-pricing-head" level={1} title={content.h1}>
-        <p>Try a wall color for free. Whole-room restyling plans are coming soon.</p>
+      <Section id="top" level={1} title={content.h1}>
+        {paras(content.heroText ?? "")}
       </Section>
       {plans ? (
-        <Section id="plans" className="rr-price-options" title={plans.title}>
-          <Plans periods={hasAnnual ? { month: "Monthly", year: "Yearly", label: "Billing period" } : undefined}>
-            {cards.map(plan => {
-              const body = plan.body ?? "";
-              const price = body.match(/^\$\d+(?:\.\d{1,2})?/)?.[0];
-              const paid = Boolean(price);
-              const pass = /pass/i.test(plan.title);
-              const yearly = /yearly/i.test(plan.title);
-              const name = plan.title.split(" — ")[0].replace(/ yearly$/i, "");
-              const featured = name === "Restyle";
-              const trial = /first month/i.test(body);
-              const cadence = !paid ? "" : pass ? "once" : trial ? "first month" : yearly ? "/ mo avg." : "/ month";
-              const details = !paid ? body : body.slice(price!.length)
-                .replace(/^ for your first month for new customers, then /i, "For new customers, then ")
-                .replace(/^ a month, billed /i, "Billed ")
-                .replace(/^ a month for /i, "")
-                .replace(/^ once for /i, "");
+        <Section id="plans" title={plans.title}>
+          {plans.body ? paras(plans.body) : null}
+          <div className="rr-plans">
+            {(plans.items ?? []).map((plan: { title: string; body?: string; items?: string[] }, index: number) => {
+              const paid = String(plan.body ?? "").toLowerCase().includes("$");
               return (
-                <PlanCard key={plan.title}
-                  name={name} price={price ?? "$0"} period={cadence} terms={inline(details)}
-                  billing={hasAnnual && paid && !pass ? yearly ? "year" : "month" : undefined}
-                  featured={featured}>
-                  {plan.items?.length ? <ul className="rr-plan-list">{plan.items.map((line, i) => <li key={i}>{inline(line)}</li>)}</ul> : null}
-                  {paid ? <span className="rr-plan-soon">Coming soon</span> :
-                    <Link href="/" className="rr-button rr-button-primary">Open the free editor</Link>}
-                </PlanCard>
+                <div className={paid ? "rr-plan rr-plan-paid" : "rr-plan rr-plan-free"} key={index}>
+                  <h3>{plan.title}</h3>
+                  <p className="rr-plan-price">{plan.body ? inline(plan.body) : null}</p>
+                  {plan.items?.length ? (
+                    <ul className="rr-plan-list">
+                      {plan.items.map((line, i) => (
+                      <li key={i}>{inline(line)}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {paid ? (
+                    <button type="button" aria-disabled="true" className="rr-button">
+                      Coming soon
+                    </button>
+                  ) : (
+                    <Link href="/" className="rr-button rr-button-primary">
+                      Open the free editor
+                    </Link>
+                  )}
+                </div>
               );
             })}
-          </Plans>
-          <div className="rr-billing-details">
-            <h3>Billing details</h3>
-            {paras((content.heroText ?? "").replace("the plans below sell", "the paid plans cover"))}
-            <p>The introductory Restyle price is for new customers. The next month costs $7.99. Restyle yearly is a single $79 payment and Studio yearly is a single $199 payment.</p>
-            <p>Switch between monthly and yearly at any time. Changes apply at the next renewal. Unused monthly restyles do not carry over. The 24-Hour Pass expires automatically.</p>
           </div>
+          {/* The paid tiers' notes sit beside the cards as one aside at the
+              page's reading measure: the "coming soon" fact is stated once,
+              on the recommended paid tier where the visitor decides; each
+              other note answers a different question about buying. */}
+          <dl className="rr-plan-notes">
+            {(plans.items ?? [])
+              .filter((plan) => String(plan.body ?? "").includes("$"))
+              .map((plan) => (
+                <div key={plan.title}>
+                  <dt>{plan.title}</dt>
+                  <dd>{planNote(plan.title)}</dd>
+                </div>
+              ))}
+          </dl>
+          {/* Trust, beside the offer: how to stop paying, and the real
+              results count from the site's own event store — an honest 0
+              stays a 0. */}
+          <p className="rr-plan-terms">
+            Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. The 24-Hour Pass is a one-time purchase and never renews.
+          </p>
+          <WeeklyResults />
         </Section>
       ) : null}
       <Sections sections={rest} />
-      <FaqBlock faq={content.faq} intro={intro} />
+      <FaqBlock faq={content.faq} />
     </PageShell>
   );
 }
-

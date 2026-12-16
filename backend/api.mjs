@@ -120,6 +120,20 @@ async function handleRestyle(request, env) {
   return json({ error: "auth_required" }, 401);
 }
 
+// ---------- weekly results count (trust: the real number, never invented) ----------
+
+// Counts the restyle results actually recorded in shipsite_events over the
+// past 7 days. A result is a completed tool run (task_complete) or a saved
+// export; the paid cloud restyle records restyle_result when it ships.
+async function handleResultsWeek(env) {
+  const { DB } = env;
+  if (!DB) return json({ ok: false, error: "storage_unavailable" }, 503);
+  const row = await DB.prepare(
+    "SELECT COUNT(*) AS n FROM shipsite_events WHERE name IN ('restyle_result', 'result', 'task_complete', 'export') AND created_at >= datetime('now', '-7 days')"
+  ).first();
+  return json({ ok: true, results: Number(row?.n ?? 0), window_days: 7 });
+}
+
 // ---------- pay status (readiness probe only) ----------
 
 function handlePayStatus(env) {
@@ -140,6 +154,7 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/_site/contact" && request.method === "POST") return withCors(await handleContact(request, env), cors);
     if (pathname === "/api/_site/events" && request.method === "POST") return withCors(await handleEvent(request, env), cors);
     if (pathname === "/api/restyle") return withCors(await handleRestyle(request, env), cors);
+    if (pathname === "/api/results/week" && request.method === "GET") return withCors(await handleResultsWeek(env), cors);
     if (pathname === "/api/pay/status" && request.method === "GET") return withCors(handlePayStatus(env), cors);
     return json({ error: "not_found" }, 404, cors);
   } catch (err) {

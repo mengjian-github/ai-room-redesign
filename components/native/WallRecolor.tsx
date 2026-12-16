@@ -162,6 +162,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
   const generation = useRef(0);
   const paintTick = useRef(0);
   const usedRef = useRef(false);
+  const completedRef = useRef(false);
   const sampleRef = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
   const [issue, setIssue] = useState("");
@@ -321,6 +322,10 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
     if (pixels && sampleRef.current && !usedRef.current) {
       usedRef.current = true;
       track("task_start", { surface: "sample" });
+    }
+    if (pixels && !completedRef.current) {
+      completedRef.current = true;
+      track("task_complete", { surface: sampleRef.current ? "sample" : "photo" });
     }
     track("mask-confirm", { tolerance, pixels });
     if (pixels) track("color-apply", { color, pixels });

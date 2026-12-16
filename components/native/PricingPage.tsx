@@ -36,7 +36,20 @@ export default function PricingPage({ content }: NativeRouteProps) {
                     </ul>
                   ) : null}
                   {paid ? (
-                    <p className="rr-plan-soon">Coming soon — paid restyling is not on sale yet</p>
+                    // The "coming soon" fact is stated once, on the recommended
+                    // paid tier where the visitor decides; each other paid card
+                    // answers a different question about buying instead.
+                    <p className="rr-plan-soon">
+                      {plan.title.startsWith("Restyle — one or two rooms")
+                        ? "Coming soon — paid restyling is not on sale yet"
+                        : plan.title === "Restyle yearly"
+                          ? "Charged once — a single $79 payment a year, not twelve monthly ones."
+                          : plan.title.startsWith("Studio — heavy users")
+                            ? "Manage or cancel the subscription from your account's billing settings at any time."
+                            : plan.title === "Studio yearly"
+                              ? "Renews as one $199 charge a year; unused restyles reset each cycle and do not roll over."
+                              : "A one-time purchase: pay once, use the 30 restyles within 24 hours, nothing to cancel."}
+                    </p>
                   ) : (
                     <Link href="/" className="rr-button rr-button-primary">
                       Open the free editor

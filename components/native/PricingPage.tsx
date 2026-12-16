@@ -80,7 +80,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
               results count from the site's own event store — an honest 0
               stays a 0. */}
           <p className="rr-plan-terms">
-            Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. The 24-Hour Pass is a one-time purchase and never renews.
+            Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. Buying the 24-Hour Pass starts its clock: all 30 restyles land in one account and expire 24 hours after checkout, so buy it only when you are ready to restyle.
           </p>
           <WeeklyResults />
         </Section>

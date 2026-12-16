@@ -136,7 +136,7 @@
     },
     {
       "question": "Can I get a refund?",
-      "answer": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel. See the [refund policy](/refunds/)."
+      "answer": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel: its 30 restyles stay usable for the full 24 hours, and a refund simply removes what you paid for. See the [refund policy](/refunds/)."
     },
     {
       "question": "Who gets the $4 first month?",
@@ -222,7 +222,7 @@
             "name": "Can I get a refund?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel."
+              "text": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel: its 30 restyles stay usable for the full 24 hours, and a refund simply removes what you paid for."
             }
           },
           {

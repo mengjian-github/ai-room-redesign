@@ -30,6 +30,10 @@ export default function RestylePage({ content }: NativeRouteProps) {
             <Link href="/" className="rr-button rr-button-secondary">
               Use the free wall color editor now
             </Link>
+            <p>
+              Want to preview paint colors on your own room photo first?{" "}
+              <Link href="/wall-color-visualizer/">Try the paint color visualizer</Link>.
+            </p>
           </div>
         </Section>
       ) : null}

@@ -266,6 +266,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-15"
+    },
+    {
+      "path": "/wall-color-visualizer/",
+      "contentKey": "wall-color-visualizer",
+      "role": "tool_variant",
+      "title": "Room Paint Visualizer: Try Paint Colors on Your Room Photo",
+      "description": "Try paint colors on a photo of your own room before you buy. The free browser visualizer masks your walls, applies the palette and exports PNG locally.",
+      "index": true,
+      "navLabel": "Paint Visualizer",
+      "lastModified": "2026-12-16",
+      "canonical": "/wall-color-visualizer/"
     }
   ],
   "nav": [
@@ -280,6 +291,10 @@
     {
       "label": "AI room restyling",
       "href": "/ai-room-restyling/"
+    },
+    {
+      "label": "Paint Visualizer",
+      "href": "/wall-color-visualizer/"
     }
   ],
   "navGroups": [],

@@ -1,0 +1,69 @@
+{
+  "title": "Room Paint Visualizer: Try Paint Colors on Your Room Photo",
+  "description": "Try paint colors on a photo of your own room before you buy. The free browser visualizer masks your walls, applies the palette and exports PNG locally.",
+  "h1": "Try Paint Colors on Your Own Room Photo",
+  "heroText": "Load a photo of your room below and start trying paint colors straight away. The editor runs entirely in your browser: a color mask selects the wall, brush and erase refine it, and your photo never leaves your device. What you see is your own room recolored — not a generic sample-room mockup.",
+  "ctas": [
+    {
+      "label": "Open the visualizer",
+      "href": "/wall-color-visualizer/#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "try-colors",
+      "title": "Pick a paint color, see it on the wall instantly",
+      "body": "Choose one color from the palette and the wall updates the moment you pick it. Each wall on your photo is its own selection, so you can test one accent wall, all four walls, or different colors on different walls. This is the wall paint visualizer step: real recoloring on the photo you took, not a suggestion of what it might look like."
+    },
+    {
+      "id": "real-light",
+      "title": "The preview keeps your room's own light",
+      "body": "The recoloring is confined to the mask you confirmed, and inside it the color replaces only the paint — the photo's own shadows, highlights and surface texture stay exactly where they are. A wall that catches afternoon sun still looks sunlit in the new color, and a dim corner stays dim. That is what keeps the before-and-after believable enough to make a decision with."
+    },
+    {
+      "id": "compare-schemes",
+      "title": "Compare wall colors on the same photo",
+      "body": "One-tap color schemes pull from the paint palette so you can flip through several combinations without redoing the mask. As a wall color changer it works like flipping paint chips, only on your room: cycle a scheme, judge it, cycle to the next, and keep the winner.",
+      "items": [
+        {
+          "title": "Same photo, many candidates",
+          "body": "Because the mask is saved, switching colors costs nothing — the walls you selected are reused for every scheme you try."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What the preview cannot show",
+      "body": "An honest preview has limits. The editor changes color, not sheen: a matte and a satin version of the same color will look the same here. Fine surface texture such as heavy knockdown or orange peel reads differently in real paint. And screens differ — your monitor's color is not the paint can's color. The preview guides the decision; it is not a substitute for a physical sample."
+    },
+    {
+      "id": "export",
+      "title": "Export the before and after",
+      "body": "Download your preview as a watermark-free PNG (photos load as JPG, PNG or WebP). Save the version you like, then take it two places: to the paint store to compare real chips against it, and to the family group chat so everyone agrees on the color before anyone climbs a ladder."
+    },
+    {
+      "id": "from-preview-to-paint",
+      "title": "From preview to paint store",
+      "body": "When a color survives every scheme you threw at it, buy the smallest sample pot of it and paint a real patch on the actual wall. Look at it in morning light and evening light. If the patch still looks right, you have your color — and you can scroll back to the visualizer to try the next room, or explore a broader redesign with [AI room restyling](/ai-room-restyling/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How does the masking work?",
+      "answer": "You select a wall as a connected region, then refine the edges with the brush and erase tools until the mask covers exactly the paint you want to change. The color you pick is applied only inside that confirmed mask."
+    },
+    {
+      "question": "Does my photo leave my device?",
+      "answer": "No. All processing happens in your browser, there is no account and nothing uploads. You can work with your network connection off and the visualizer still functions."
+    },
+    {
+      "question": "Which photo formats can I load?",
+      "answer": "JPG, PNG and WebP. Exports come out as a watermark-free PNG."
+    },
+    {
+      "question": "How accurate is the on-screen color?",
+      "answer": "It is accurate to your screen, not to the paint. Screens render color differently from pigment, so treat the preview as a way to compare and narrow down candidates, and confirm the final choice with a physical sample patch."
+    }
+  ]
+}

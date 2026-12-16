@@ -614,3 +614,41 @@ main article #comparison > .ss-container { max-width: 1120px; }
 .rr-visualizer-link { inline-size: min(820px, 100% - 2 * var(--ss-gutter, 24px)); margin: -12px auto 48px; }
 .rr-visualizer-link > div { display: flex; gap: 12px; flex-wrap: wrap; }
 .rr-tool-band { scroll-margin-block-start: 8px; }
+
+/* Keep the source and the genuine recolor equally large. The editor takes
+   over once a photo is open. Only the home page has this sample pair. */
+.rr-tool-band:has(+ .rr-sample) #wall-recolor .ss-drop {
+  min-height: clamp(242px,31svh,310px);
+  padding-block: clamp(24px,2.4vw,34px);
+}
+.rr-tool-band:has(+ .rr-sample) #wall-recolor .wr-start { margin-top: 10px; }
+.rr-tool-band:has(+ .rr-sample) #wall-recolor .wr-start button {
+  background: transparent; border-color: transparent; color: var(--accent-deep);
+  width: auto; text-decoration: underline; text-underline-offset: 4px;
+}
+.rr-tool-band:has(+ .rr-sample) #wall-recolor .wr-start button:hover { background: var(--surface-alt); }
+.rr-sample {
+  width: min(1120px, 100% - 2 * var(--ss-gutter,24px)); margin: clamp(28px,3.2vw,48px) auto 0;
+}
+.rr-sample > h2 { text-align:center; font-size:clamp(1.6rem,2.45vw,2.15rem); line-height:1.2; margin:0 0 18px; }
+.rr-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,20px); }
+.rr-pair figure { margin:0; position:relative; overflow:hidden; border-radius:14px; aspect-ratio:1.75; background:var(--surface-alt); }
+.rr-pair :is(img,canvas) { display:block; width:100%; height:100%; object-fit:cover; }
+.rr-pair figcaption { position:absolute; left:14px; bottom:14px; color:white; background:#143730; font-weight:650; font-size:15px; line-height:1.4; padding:6px 12px; border-radius:8px; }
+.rr-sample[data-pair="loading"] .rr-pair { visibility:hidden; }
+.rr-tool-band:has(.wr-editing) + .rr-sample { display:none; }
+main .rr-soon-panel { margin:0; padding:clamp(19px,3vw,32px); gap:16px; }
+main .rr-soon-panel .rr-status { color:var(--accent-deep); font-weight:700; font-size:1.2rem; }
+main .rr-soon-panel .rr-button { width:fit-content; max-width:100%; white-space:normal; min-height:52px; text-align:center; }
+.rr-service-info summary { font-weight:650; cursor:pointer; padding:12px 0; color:var(--accent-deep); }
+.rr-service-info p + p { margin-top:14px; }
+@media (min-width: 930px) {
+  main article > .rr-sample + .ss-section > .ss-container { max-width:1120px; }
+  main article > .rr-sample + .ss-section .rr-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; }
+}
+@media (max-width: 600px) {
+  .rr-pair figure { aspect-ratio:0.94; border-radius:10px; }
+  .rr-pair figcaption { left:6px; bottom:7px; font-size:12px; padding:4px 6px; }
+  .rr-tool-band:has(+ .rr-sample) #wall-recolor .wr-start { gap:4px; }
+  .rr-tool-band:has(+ .rr-sample) #wall-recolor .ss-drop { padding-block:22px 14px; }
+}

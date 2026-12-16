@@ -15,28 +15,23 @@ export default function RestylePage({ content }: NativeRouteProps) {
   return (
     <PageShell>
       <Section id="top" level={1} title={content.h1}>
-        {paras(content.heroText ?? "")}
-      </Section>
-      {tool ? (
-        <Section id="tool" title={tool.title}>
-          {tool.body ? paras(tool.body) : null}
-          <div className="rr-soon-panel" data-state="soon">
-            <h3>AI room restyling</h3>
-            <p>
-              Whole-room restyling from a photo — walls, floors, furniture and style — is in final
-              preparation and not on sale yet.
-            </p>
-            <p className="rr-soon-note">Sign-in and checkout open with the paid launch.</p>
-            <Link href="/" className="rr-button rr-button-secondary">
-              Use the free wall color editor now
+        {tool ? (
+          <div className="rr-soon-panel" id="tool" data-state="soon">
+            <strong className="rr-status">Coming soon</strong>
+            <p>Whole-room restyling will change furniture, finishes and lighting. It is not on sale yet.</p>
+            <Link href="/#tool" className="rr-button rr-button-primary">
+              Open the free wall color editor
             </Link>
-            <p>
-              Want to preview paint colors on your own room photo first?{" "}
-              <Link href="/wall-color-visualizer/">Try the paint color visualizer</Link>.
-            </p>
+            <p>Preview paint on your own photo today. <Link href="/wall-color-visualizer/">See how it works</Link>.</p>
           </div>
-        </Section>
-      ) : null}
+        ) : null}
+        <details className="rr-service-info">
+          <summary>How the paid service will work</summary>
+          {paras(content.heroText ?? "")}
+          {tool?.body ? paras(tool.body) : null}
+          <p>Sign-in and checkout open with the paid launch.</p>
+        </details>
+      </Section>
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} intro={content.sections.find(s => s.id === "faq")} />
       <Closing

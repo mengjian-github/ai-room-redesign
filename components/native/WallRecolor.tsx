@@ -442,3 +442,52 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
   );
 }
 
+// A read-only demonstration. Never use the visitor's input as the example
+// and never count a page view as a sample run, paid result or export.
+export function SamplePaintPair({ src }: { src: string }) {
+  const photo = useRef<HTMLImageElement>(null);
+  const painted = useRef<HTMLCanvasElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    const image = photo.current;
+    if (!image) return;
+    let disposed = false;
+    image.decode().then(() => {
+      const canvas = painted.current;
+      if (disposed || !canvas) return;
+      const scale = Math.min(1, MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
+      const width = canvas.width = Math.round(image.naturalWidth * scale);
+      const height = canvas.height = Math.round(image.naturalHeight * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("canvas");
+      ctx.drawImage(image, 0, 0, width, height);
+      const frame: Frame = {
+        source: ctx.getImageData(0, 0, width, height),
+        output: ctx.createImageData(width, height),
+        mask: new Uint8Array(width * height),
+      };
+      fill(frame, {x: Math.floor(width * 0.55), y: Math.floor(height * 0.32)}, 32);
+      if (tint(frame, PALETTE[2].hex) < width * height * 0.01) throw new Error("no wall");
+      show(canvas, frame, 100);
+      setState("ready");
+    }).catch(() => { if (!disposed) setState("error"); });
+    return () => { disposed = true; };
+  }, [src]);
+
+  if (state === "error") return null;
+  return (
+    <section className="rr-sample" aria-labelledby="rr-sample-title" data-pair={state}>
+      <h2 id="rr-sample-title">One wall, two colors</h2>
+      <div className="rr-pair">
+        <figure>
+          <img ref={photo} src={src} alt="Original sample room with a neutral back wall" width="960" height="640" decoding="async" />
+          <figcaption>Before</figcaption>
+        </figure>
+        <figure>
+          <canvas ref={painted} role="img" aria-label="The same room with the back wall painted deep teal" />
+          <figcaption>After · {PALETTE[2].name}</figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}

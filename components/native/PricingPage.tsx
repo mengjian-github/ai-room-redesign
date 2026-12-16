@@ -27,7 +27,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
               return (
                 <div className={paid ? "rr-plan rr-plan-paid" : "rr-plan rr-plan-free"} key={index}>
                   <h3>{plan.title}</h3>
-                  <p className="rr-plan-price">{plan.body}</p>
+                  <p className="rr-plan-price">{plan.body ? inline(plan.body) : null}</p>
                   {plan.items?.length ? (
                     <ul className="rr-plan-list">
                       {plan.items.map((line, i) => (

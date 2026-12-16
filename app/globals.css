@@ -273,6 +273,28 @@
 .rr-plan-soon { color: var(--text-soft); font-weight: 600; margin: auto 0 0; }
 .rr-plan .rr-button { margin-top: auto; }
 
+/* Contact form */
+.rr-form { display: grid; gap: 18px; max-inline-size: 560px; margin-block-start: 8px; }
+.rr-field { display: grid; gap: 6px; }
+.rr-field-label { font-weight: 600; }
+.rr-field input,
+.rr-field textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+}
+.rr-field input:hover, .rr-field textarea:hover { border-color: var(--accent-deep); }
+.rr-field input:focus-visible, .rr-field textarea:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.rr-field-hint { font-size: 14px; color: var(--text-muted); }
+.rr-form-status { margin: 0; min-height: 1.3em; font-size: 15px; color: var(--text-muted); }
+
 /* Footer — the brand colour band */
 .rr-footer { background: var(--accent-deep); color: var(--on-accent); margin-block-start: var(--ss-section); }
 .rr-footer-inner {
@@ -300,6 +322,64 @@
 @media (max-width: 700px) {
   .rr-footer-inner { grid-template-columns: 1fr; gap: 28px; }
 }
+
+/* Tool stage: the photo stays letterboxed so controls and export stay on the first screen */
+.wr-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(44vh, 400px);
+  object-fit: contain;
+  background: var(--surface-alt, #e7e1d5);
+  touch-action: none;
+}
+.wr-stage { margin: 0; }
+/* The choose control is the tool's one primary action */
+.ss-drop > .ss-file { background: var(--accent, #1E5A4E); border-color: var(--accent, #1E5A4E); color: #fff; }
+
+/* Brush mode chips: Add / Erase as one grouped pair of real buttons */
+.wr-toggle { display: flex; gap: 8px; align-items: center; }
+.wr-toggle-btn {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius, 10px);
+  border: 1px solid var(--line, #c9c2b3);
+  background: var(--surface, #fff);
+  color: var(--ink, #22302b);
+}
+.wr-toggle-btn:hover { border-color: var(--accent, #1E5A4E); }
+.wr-toggle-btn.on {
+  background: var(--accent, #1E5A4E);
+  border-color: var(--accent, #1E5A4E);
+  color: #fff;
+}
+.wr-toggle-btn:focus-visible { outline: 2px solid var(--accent, #1E5A4E); outline-offset: 2px; }
+
+/* Ready-state control stack: swatch row, action row, export */
+.wr-controls { display: grid; gap: 14px; }
+.wr-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.wr-minor { display: flex; gap: 8px; }
+.wr-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.wr-swatch {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  padding: 0;
+}
+.wr-swatch:hover { transform: scale(1.08); }
+.wr-swatch[aria-checked="true"] { border-color: var(--ink, #22302b); box-shadow: 0 0 0 2px var(--surface, #fff), 0 0 0 4px var(--accent, #1E5A4E); }
+.wr-swatch-read { display: inline-block; width: 22px; height: 22px; border-radius: 6px; vertical-align: middle; }
+.wr-compare { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.wr-compare-label { font-size: 13px; color: var(--ink-soft, #5a6b64); }
+.wr-compare-range { flex: 1; accent-color: var(--accent, #1E5A4E); }
+.wr-note { font-size: 14px; color: var(--ink-soft, #5a6b64); }
+.wr-error { color: var(--danger, #a3341f); }
+.wr-more summary { cursor: pointer; padding: 8px 0; color: var(--ink-soft, #5a6b64); }
+.wr-start { margin-block-start: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Reading measure the kit's prose blocks keep */
 main p { max-inline-size: 76ch; }

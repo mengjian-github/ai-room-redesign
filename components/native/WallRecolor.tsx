@@ -65,7 +65,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
 
   useEffect(() => () => { if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current); }, []);
 
-  const drawDisplay = useCallback((fraction: number) => {
+  const drawDisplay = useCallback((fraction: number, paintColor?: string) => {
     const base = baseRef.current;
     const display = displayRef.current;
     const mask = maskRef.current;
@@ -74,10 +74,13 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
     if (display.width !== w) { display.width = w; display.height = h; }
     const ctx = display.getContext("2d");
     if (!ctx) return;
-    if (mask && hasPaint) {
+    // Painted-ness is read from the mask, not from the hasPaint state:
+    // hasPaint lags by one render, so a redraw inside floodFill or a swatch
+    // click would otherwise still see the old value and skip the paint.
+    if (mask && maskHasPaint(mask)) {
       const src = base.ctx.getImageData(0, 0, w, h);
       const out = ctx.createImageData(w, h);
-      const [cr, cg, cb] = hexToRgb(color);
+      const [cr, cg, cb] = hexToRgb(paintColor ?? color);
       for (let i = 0; i < mask.length; i++) {
         const j = i * 4;
         if (mask[i] === 255) {
@@ -95,8 +98,9 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
           out.data[j + 2] = src.data[j + 2]; out.data[j + 3] = 255;
         }
       }
-      // Compare: the left `fraction` of the frame shows the original.
-      const split = Math.round(w * (fraction / 100));
+      // Compare: the left `(100 - fraction)` of the frame shows the original,
+      // so 100 = fully painted "after", 0 = the untouched photo.
+      const split = Math.round(w * ((100 - fraction) / 100));
       ctx.putImageData(out, 0, 0);
       const original = new ImageData(new Uint8ClampedArray(src.data), w, h);
       ctx.save();
@@ -110,7 +114,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
     } else {
       ctx.putImageData(base.ctx.getImageData(0, 0, w, h), 0, 0);
     }
-  }, [color, hasPaint]);
+  }, [color]);
 
   const loadBitmap = useCallback(async (source: File | string, isSample: boolean) => {
     setErrorCode(null);
@@ -282,7 +286,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
     // A clean export: the painted result at full working resolution, no divider.
     const w = base.canvas.width, h = base.canvas.height;
     const keep = display.width;
-    drawDisplay(0); // full painted frame
+    drawDisplay(100); // fully painted frame, no compare split
     display.toBlob((blob) => {
       drawDisplay(compare); // put the compare view back
       setExporting(false);
@@ -355,7 +359,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
       {status === "ready" ? (
         <div className="wr-controls">
           <Fields>
-            <Field label={t.colorLabel} value={<span className="wr-swatch-read" style={{ background: color }} aria-hidden="true" />}>
+            <Field label={t.colorLabel}>
               <div className="wr-swatches" role="radiogroup" aria-label={t.colorLabel}>
                 {PALETTE.map((swatch) => (
                   <button
@@ -367,7 +371,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
                     style={{ background: swatch.hex }}
                     title={swatch.name}
                     aria-label={swatch.name}
-                    onClick={() => { setColor(swatch.hex); if (hasPaint) drawDisplay(compare); }}
+                    onClick={() => { setColor(swatch.hex); if (maskRef.current && maskHasPaint(maskRef.current)) drawDisplay(compare, swatch.hex); }}
                   />
                 ))}
               </div>
@@ -397,7 +401,6 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
       ) : null}
       {status === "idle" || status === "error" ? (
         <div className="wr-start">
-          <PrimaryAction onClick={() => fileInputRef.current?.click()} aria-disabled={false}>{t.choosePhoto}</PrimaryAction>
           <button type="button" className="ss-secondary" onClick={() => void loadBitmap(sampleSrc, true)}>{t.trySample}</button>
           {errorCode ? <p className="wr-error" role="alert">{errorCode === "too_large" ? formatMessage(t.errorTooLarge, { limit: "50 MB" }) : errorCode === "unsupported_format" ? t.errorType : t.errorDecode}</p> : null}
         </div>

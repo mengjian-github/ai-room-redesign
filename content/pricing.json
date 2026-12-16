@@ -42,6 +42,7 @@
       "table": {
         "caption": "What each plan includes",
         "columns": [
+          "Feature",
           "Free",
           "Restyle",
           "Studio",
@@ -51,6 +52,7 @@
           {
             "cells": [
               "Local wall recoloring",
+              "Included",
               "Included",
               "Included",
               "Included"
@@ -63,7 +65,8 @@
               "Whole-room cloud restyles",
               "—",
               "30 a month",
-              "100 a month"
+              "100 a month",
+              "30 within 24 hours"
             ],
             "status": "working",
             "recordKey": "cmp-cloud-restyles"
@@ -72,6 +75,7 @@
             "cells": [
               "Clean full-resolution downloads",
               "—",
+              "Yes",
               "Yes",
               "Yes"
             ],
@@ -83,7 +87,8 @@
               "Priority processing",
               "—",
               "—",
-              "Yes"
+              "Yes",
+              "—"
             ],
             "status": "working",
             "recordKey": "cmp-priority"
@@ -93,7 +98,8 @@
               "Commercial use of results",
               "—",
               "—",
-              "Yes"
+              "Yes",
+              "—"
             ],
             "status": "working",
             "recordKey": "cmp-commercial"
@@ -103,7 +109,8 @@
               "Renews",
               "Never",
               "Monthly or yearly",
-              "Monthly or yearly"
+              "Monthly or yearly",
+              "Never"
             ],
             "status": "working",
             "recordKey": "cmp-renews"

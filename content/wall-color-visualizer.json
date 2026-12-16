@@ -5,8 +5,8 @@
   "heroText": "Load a photo of your room below and start trying paint colors straight away. The editor runs entirely in your browser: a color mask selects the wall, brush and erase refine it, and your photo never leaves your device. What you see is your own room recolored — not a generic sample-room mockup.",
   "ctas": [
     {
-      "label": "Open the visualizer",
-      "href": "/wall-color-visualizer/#tool",
+      "label": "Choose photo",
+      "href": "#tool",
       "primary": true
     }
   ],

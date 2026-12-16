@@ -38,24 +38,12 @@ export default function WallColorVisualizerPage({ content }: NativeRouteProps) {
       </Section>
       <Sections sections={content.sections} />
       <FaqBlock faq={content.faq} />
-      <div className="rr-visualizer-link">
-        {content.ctas?.length ? (
-          <div>
-            {content.ctas.map((cta) => (
-              <Link key={cta.href} href={cta.href} className="rr-button rr-button-primary">
-                {cta.label}
-              </Link>
-            ))}
-          </div>
-        ) : null}
-      </div>
       <Closing
         id="whole-room"
-        title="Repainting more than one wall?"
-        line="AI room restyling recolors walls, floors and furniture together from one photo."
+        title="Try a paint color on your wall"
         action={
-          <Link href="/ai-room-restyling/" className="rr-button rr-button-primary">
-            See AI room restyling
+          <Link href="#tool" className="rr-button rr-button-primary">
+            {t.choosePhoto}
           </Link>
         }
       />

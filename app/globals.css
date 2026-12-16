@@ -495,7 +495,7 @@ main article > .ss-section > .ss-container {
   width: 100%; max-width: 820px; margin-inline: auto; gap: 16px;
 }
 main article > .ss-section { padding-block: clamp(42px,5vw,72px); }
-main article > .ss-section + .ss-section { padding-block-start: 0; }
+main article > .ss-section:has(+ .ss-section) { padding-block-end: 0; }
 main article .ss-head { max-inline-size: 100%; }
 main article .ss-head h1 { font-size: clamp(1.9rem,4vw,3rem); }
 main article .ss-head h2 { font-size: clamp(1.55rem,2.8vw,2.15rem); }
@@ -520,7 +520,6 @@ main .ss-faq details + details { margin-top: 0; }
 
 .rr-soon-panel { display: grid; justify-items: start; gap: 12px; padding: clamp(16px,2vw,28px); margin-top: 10px; background: var(--surface); border-radius: 14px; }
 .rr-soon-panel p { margin: 0; }
-main article > .ss-section + .ss-section.ss-closing { padding-block-start: clamp(36px,4vw,56px); }
 main .rr-button { max-width: 100%; line-height: 1.25; padding-block: 12px; text-align: center; }
 .rr-footer .brand-logo { background: white; border-radius: 5px; }
 
@@ -538,7 +537,7 @@ main .rr-button { max-width: 100%; line-height: 1.25; padding-block: 12px; text-
 }
 
 /* Pricing compares like periods in one row. */
-main article .rr-pricing-head { text-align: center; padding-block-end: 24px; }
+main article .rr-pricing-head { text-align: center; }
 main article .rr-pricing-head .ss-container { gap: 12px; }
 main article .rr-price-options > .ss-container { max-width: 1120px; gap: 0; }
 .rr-price-options > .ss-container > .ss-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -611,8 +610,6 @@ main article #comparison > .ss-container { max-width: 1120px; }
 }
 
 
-.rr-visualizer-link { inline-size: min(820px, 100% - 2 * var(--ss-gutter, 24px)); margin: -12px auto 48px; }
-.rr-visualizer-link > div { display: flex; gap: 12px; flex-wrap: wrap; }
 .rr-tool-band { scroll-margin-block-start: 8px; }
 
 /* Keep the source and the genuine recolor equally large. The editor takes

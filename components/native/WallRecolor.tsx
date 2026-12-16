@@ -105,12 +105,19 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
       // so 100 = fully painted "after", 0 = the untouched photo.
       const split = Math.round(w * ((100 - fraction) / 100));
       ctx.putImageData(out, 0, 0);
-      const original = new ImageData(new Uint8ClampedArray(src.data), w, h);
+      // The untouched photo goes back over the left of the frame via a
+      // drawImage from an offscreen canvas: drawImage honours the clip path,
+      // putImageData does not (it would overwrite the whole paint).
+      const original = document.createElement("canvas");
+      original.width = w;
+      original.height = h;
+      original.getContext("2d")?.putImageData(
+        new ImageData(new Uint8ClampedArray(src.data), w, h), 0, 0);
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, split, h);
       ctx.clip();
-      ctx.putImageData(original, 0, 0);
+      ctx.drawImage(original, 0, 0);
       ctx.restore();
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       ctx.fillRect(split - 1, 0, 2, h);

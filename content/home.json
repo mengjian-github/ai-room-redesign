@@ -38,7 +38,19 @@
           "title": "Not generative AI",
           "body": "Local color editing cannot move furniture, repaint the ceiling on its own or invent objects, and it never claims to. Changing the whole room needs generative restyling, which is a separate paid feature: see [AI room restyling](/ai-room-restyling/)."
         }
-      ]
+      ],
+      "table": {
+        "caption": "What the recolor touches",
+        "columns": ["You change", "The editor keeps"],
+        "rows": [
+          {
+            "cells": ["The wall's color: tap, brush in, erase", "The wall's own shading and texture"]
+          },
+          {
+            "cells": ["Only pixels inside the mask you confirm", "Every pixel outside the mask"]
+          }
+        ]
+      }
     },
     {
       "id": "how-it-works",

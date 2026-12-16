@@ -417,6 +417,8 @@ main p { max-inline-size: 60ch; }
   background: var(--surface);
   padding: clamp(14px,2vw,26px);
   border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
   min-width: 0;
 }
 #wall-recolor .ss-tool-body, #wall-recolor .ss-tool-part,
@@ -580,7 +582,10 @@ main article #comparison > .ss-container { max-width: 1120px; }
   /* Once the mobile table becomes cards, its caption also needs a full-width block. */
   #comparison :is(table,caption,tbody,tr,td) { display: block; width: 100%; min-width: 0; }
   #comparison caption { text-align: start; padding: 0; line-height: 1.4; }
+  /* The card view lifts the header cells out of flow; a min-width keeps their
+     rect from collapsing into narrow wrapped slivers. */
   #comparison thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #comparison thead th { min-width: 140px; white-space: nowrap; }
   #comparison tr { background: var(--surface); border-radius: 14px; margin-top: 14px; padding: 14px; }
   #comparison table td:first-child { padding: 0 0 10px; }
   #comparison table td:not(:first-child) { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; padding: 10px 0; }

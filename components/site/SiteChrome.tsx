@@ -3,6 +3,8 @@
 // (brand colour band, the footer groups, the smallprint). The chrome contract
 // applies: SiteHeader takes config: SiteConfig, paints config.brandLogo as
 // img.brand-logo, sets aria-current from usePathname (currentPath optional),
+import launch from "../../lib/site-config.json";
+import { VisitorMenu } from "./VisitorMenu";
 // and SiteFooter renders config.footerGroups.
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -42,6 +44,7 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
           ))}
         </nav>
         <div className="rr-header-end">
+          {!(launch as {freeFirstLaunch?: {deferred?: string[]}}).freeFirstLaunch?.deferred?.includes("google_sign_in") && <VisitorMenu />}
           <Link href={editorHref} className="rr-cta-link">
             Open the editor
           </Link>

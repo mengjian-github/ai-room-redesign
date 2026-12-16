@@ -1,7 +1,5 @@
 // Room Redesign AI — the site's own Worker API.
-// Free-first launch (owner-accounts.md, shared/free-first-launch.ts): no
-// sign-in, no checkout, no /api/auth or /api/pay routes this version. What the
-// Worker serves now:
+// Free-first: visitor auth is production-only; no checkout or paid launch.
 //   POST /api/_site/contact  — the contact form's fixed platform path, kept in D1.
 //   POST /api/_site/events   — the events kit's single-event endpoint.
 //   POST /api/restyle        — the paid cloud restyle entry; 503 api_key_missing
@@ -140,10 +138,13 @@ function handlePayStatus(env) {
   return json({ keysBound: false, mode: "none", project: env.SHIPSITE_PROJECT_ID ?? "", products: {} });
 }
 
+import { visitor } from './visitor.mjs';
+
 // ---------- router ----------
 
 export async function handleApi(request, env, ctx) {
   const { pathname } = new URL(request.url);
+  if (pathname.startsWith('/api/auth/')) return visitor(request, env);
   const cors = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",

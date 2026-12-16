@@ -1,5 +1,5 @@
 {
-  "title": "Privacy Policy: Local Editing and Paid Room Restyling",
+  "title": "Room Redesign AI Privacy Policy: Local Editing and Paid Restyling",
   "description": "How Room Redesign AI handles your room photo: local editing never uploads it, paid restyling sends it to the server, and what your account and payment data are.",
   "h1": "Room Redesign AI privacy",
   "heroText": "The essentials first, the detail below: what the free editor keeps on your device, what a paid restyle sends, and how to reach a person about any of it.",
@@ -28,7 +28,7 @@
     {
       "id": "account-and-payments",
       "title": "Account and payments",
-      "body": "Sign-in uses your Google account email; it identifies your account and delivers receipts and notices. Card details never touch this site — the hosted checkout (Stripe) holds them."
+      "body": "Free editing needs no account. When optional sign-in is available, ShipSite provides your Room Redesign AI account. Google shares your unique ID, verified email and basic profile (name and picture). We store the ID to recognize you and your email for account notices and receipts, not the name or picture. Sign out to end your session on this device. To revoke access, remove the connection under Third-party connections in your Google Account. Revocation does not delete your site account. Card details never touch this site — the hosted checkout (Stripe) holds them."
     },
     {
       "id": "cookies",

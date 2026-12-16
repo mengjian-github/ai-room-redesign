@@ -266,6 +266,11 @@
 }
 .rr-plan-soon { color: var(--text-soft); font-weight: 600; margin: auto 0 0; }
 .rr-plan .rr-button { margin-top: auto; }
+.rr-plan-notes { margin: 28px 0 0; display: grid; gap: 14px; }
+.rr-plan-notes > div { display: grid; gap: 2px; }
+.rr-plan-notes dt { font-weight: 600; }
+.rr-plan-notes dd { margin: 0; color: var(--text-soft); max-inline-size: 76ch; }
+.rr-list { max-inline-size: 72ch; }
 
 /* Contact form */
 .rr-form { display: grid; gap: 18px; max-inline-size: 560px; margin-block-start: 8px; }

@@ -44,7 +44,7 @@ export default function Home({ content }: NativeRouteProps) {
           line="Pick a photo, tap a wall, choose a color — the photo never leaves your browser."
           action={
             <Link href="#tool" className="rr-button rr-button-primary">
-              Open the wall color editor
+              Choose a photo, paint a wall
             </Link>
           }
         />

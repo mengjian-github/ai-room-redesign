@@ -96,6 +96,7 @@ async function handleEvent(request, env) {
     if (!SAFE_WORD.test(k)) continue;
     if (typeof v === "string" && v.length <= 200 && !/[<>"]/.test(v)) clean[k] = v;
     else if (typeof v === "number" && Number.isFinite(v)) clean[k] = v;
+    else if (name === "page_view" && k === "entrance" && v === true) clean.entrance = true;
   }
   // Aggregate mode: the kit's sid and attempt_id are never retained.
   delete clean.sid;

@@ -38,6 +38,7 @@ export default function Home({ content }: NativeRouteProps) {
       {tool ? <SamplePaintPair src={SAMPLE_ROOM} /> : null}
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} />
+      <p className="ss-container"><small>Last updated <time dateTime="2026-12-16">December 16, 2026</time></small></p>
       {closing ? (
         <Closing
           id="back-to-tool"

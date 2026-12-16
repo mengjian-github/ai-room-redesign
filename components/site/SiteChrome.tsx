@@ -7,6 +7,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { SiteConfig } from "@/lib/site-config";
+import { AccountArea } from "@/components/AccountArea";
 
 type ChromeProps = { config: SiteConfig; currentPath?: string };
 
@@ -41,6 +42,7 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
           ))}
         </nav>
         <div className="rr-header-end">
+          <AccountArea />
           <Link href="/#tool" className="rr-cta-link">
             Open the editor
           </Link>
@@ -58,6 +60,7 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
               <Link href="/#tool" className="rr-mobile-link rr-mobile-cta">
                 Open the editor
               </Link>
+              <AccountArea layout="list" />
             </nav>
           </details>
         </div>

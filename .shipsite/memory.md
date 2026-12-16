@@ -8,6 +8,10 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-16 · 先只生成预览等待人工验收，不发布，也不调整自动化流程。 — owner's words: "只生成预览，等待人工验收，不发布，不调整自动化。" — why: 操作员要求本轮以预览交付，由人来验收后再决定发布。 (from owner)
+- 2026-12-16 · 保留教程、套餐真实状态，以及现有功能、SEO、用户数据、登录、分析、销售状态、价格和额度，不在本轮改动。 — owner's words: "保留教程与套餐真实状态。 保留其他功能、SEO、用户数据、登录、分析、销售状态、价格和额度。" — why: 本轮只修列出的预览问题，其余一切保持原样。 (from owner)
+- 2026-12-16 · Room Redesign AI keeps a visitor Google sign-in requirement on every edition including the free one: a visible working Sign in with Google and sign-out with the full auth routes in the site's own Worker, same-origin call — owner's words: "Owner explicitly requires visitor Google login on this site including the free edition. Keep anonymous free use fully local with no paid requests." — examples, not rules: /api/auth/config; /api/auth/me; /api/auth/google/start; /api/auth/google/callback — why: The owner explicitly requires Google login on this site, and the free-first backend had shipped with the account flow omitted. (from owner)
+- 2026-12-16 · The existing user IDs and sessions on this site are preserved through the auth restore, and plans, payment settings and the main tool are left unchanged. — owner's words: "Preserve existing user IDs and sessions. ... Do not change plans, payment settings or the main tool." — why: The remark scopes the change to restoring the missing account flow without touching anything else. (from owner)
 - 2026-12-16 · 保留教程、套餐真实状态以及其他功能、SEO、用户数据、登录、分析、销售状态、价格和额度，本轮只生成预览等待人工验收，不发布。 — owner's words: "保留教程与套餐真实状态。 保留其他功能、SEO、用户数据、登录、分析、销售状态、价格和额度。检查桌面、手机和实际结果。只生成预览，等待人工验收，不发布，不调整自动化。" — why: 操作者要求这次只做修复预览，其余一切保持原样等人工检查。 (from owner)
 
 ## Never do

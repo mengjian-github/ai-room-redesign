@@ -1,12 +1,15 @@
 // Room Redesign AI — the site's own Worker API.
-// Free-first launch (owner-accounts.md, shared/free-first-launch.ts): no
-// sign-in, no checkout, no /api/auth or /api/pay routes this version. What the
-// Worker serves now:
+// The owner requires visitor Google sign-in on every edition including the
+// free one: the account flow lives here (backend/auth.mjs) and anonymous free
+// use stays fully local with no paid request. No /api/pay routes this version.
+// What the Worker serves now:
 //   POST /api/_site/contact  — the contact form's fixed platform path, kept in D1.
 //   POST /api/_site/events   — the events kit's single-event endpoint.
 //   POST /api/restyle        — the paid cloud restyle entry; 503 api_key_missing
 //                              until the owner connects OPENAI_API_KEY.
 //   GET  /api/pay/status     — readiness probe (keys not bound on free-first).
+
+import { handleAuthConfig, handleAuthMe, handleGoogleStart, handleGoogleCallback, handleLogout } from "./auth.mjs";
 
 const HEX = /^[0-9a-f]{16}$/;
 const SAFE_WORD = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
@@ -156,6 +159,15 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/restyle") return withCors(await handleRestyle(request, env), cors);
     if (pathname === "/api/results/week" && request.method === "GET") return withCors(await handleResultsWeek(env), cors);
     if (pathname === "/api/pay/status" && request.method === "GET") return withCors(handlePayStatus(env), cors);
+    // Account flow (owner requirement): same-origin Google sign-in in this Worker.
+    // No wildcard CORS on these — they answer only this site's own pages.
+    if (pathname === "/api/auth/config" && request.method === "GET") return handleAuthConfig(request, env);
+    if (pathname === "/api/auth/me" && request.method === "GET") return handleAuthMe(request, env);
+    if (pathname === "/api/auth/google/start" && request.method === "GET") return handleGoogleStart(request, env);
+    if (pathname === "/api/auth/google/callback" && request.method === "GET") return handleGoogleCallback(request, env);
+    if (pathname === "/api/auth/logout") return request.method === "POST" || request.method === "GET"
+      ? handleLogout(request, env)
+      : json({ error: "method_not_allowed" }, 405);
     return json({ error: "not_found" }, 404, cors);
   } catch (err) {
     console.error("api_error", pathname, err?.message);

@@ -18,6 +18,7 @@ function isCurrent(href: string, current: string): boolean {
 export function SiteHeader({ config, currentPath }: ChromeProps) {
   const pathname = usePathname();
   const current = currentPath ?? pathname ?? "";
+  const editorHref = isCurrent("/wall-color-visualizer/", current) ? "#tool" : "/#tool";
   return (
     <header className="rr-header">
       <div className="rr-header-inner">
@@ -41,21 +42,28 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
           ))}
         </nav>
         <div className="rr-header-end">
-          <Link href="/#tool" className="rr-cta-link">
+          <Link href={editorHref} className="rr-cta-link">
             Open the editor
           </Link>
-          <details className="rr-menu">
+          <details className="rr-menu" onKeyDown={e => {
+            if (e.key === "Escape") {
+              e.currentTarget.open = false;
+              e.currentTarget.querySelector("summary")?.focus();
+            }
+          }}>
             <summary className="rr-menu-button" aria-label="Menu">
               <span aria-hidden="true">☰</span>
               <span className="rr-menu-label">Menu</span>
             </summary>
-            <nav className="rr-mobile-nav" aria-label="Menu">
+            <nav className="rr-mobile-nav" aria-label="Menu" onClick={e => {
+              if ((e.target as Element).closest("a")) e.currentTarget.closest("details")?.removeAttribute("open");
+            }}>
               {config.nav.map((item) => (
                 <Link key={item.href} href={item.href} className="rr-mobile-link">
                   {item.label}
                 </Link>
               ))}
-              <Link href="/#tool" className="rr-mobile-link rr-mobile-cta">
+              <Link href={editorHref} className="rr-mobile-link rr-mobile-cta">
                 Open the editor
               </Link>
             </nav>

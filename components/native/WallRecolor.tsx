@@ -10,8 +10,8 @@
 // own shading and texture; before/after compares with a slider; Export writes
 // a clean PNG. Undo stacks the last masks; Start over clears everything.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, KeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, PointerEvent as ReactPointerEvent } from "react";
 import { Dropzone, Field, Fields, PrimaryAction, ToolFrame } from "@/components/Layout";
 import type { UiStrings } from "@/lib/ui-strings";
 import { formatMessage } from "@/lib/ui-strings";
@@ -37,389 +37,397 @@ function luminance(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+type Frame = { source: ImageData; output: ImageData; mask: Uint8Array };
+type Spot = { x: number; y: number };
+type Stroke = { id: number; start: Spot; last: Spot; moved: boolean; saved: Uint8Array };
+
+// Read image positions, not percentages of the letterbox around it.
+function hitPoint(canvas: HTMLCanvasElement, clientX: number, clientY: number): Spot | null {
+  const box = canvas.getBoundingClientRect();
+  const scale = Math.min(box.width / canvas.width, box.height / canvas.height);
+  if (!(scale > 0)) return null;
+  const x = Math.floor((clientX - box.left - (box.width - canvas.width * scale) / 2) / scale);
+  const y = Math.floor((clientY - box.top - (box.height - canvas.height * scale) / 2) / scale);
+  return x >= 0 && x < canvas.width && y >= 0 && y < canvas.height ? { x, y } : null;
+}
+
+function fill(frame: Frame, point: Spot, tolerance: number) {
+  const { source: { width: w, height: h, data }, mask } = frame;
+  const start = point.y * w + point.x;
+  // A wall can span many tones in soft light. Follow those gradual shifts,
+  // but stop at abrupt changes on either side of a pixel (trim and corners).
+  const limit = 3 * (tolerance * 2.7) ** 2;
+  const edge = 3 * (tolerance * 0.32) ** 2;
+  const delta = (i: number, k: number) => {
+    const a = 4 * i, b = 4 * k;
+    return (data[a] - data[b]) ** 2 + (data[a + 1] - data[b + 1]) ** 2 + (data[a + 2] - data[b + 2]) ** 2;
+  };
+  const visited = new Uint8Array(mask.length);
+  const queue = new Uint32Array(mask.length);
+  let read = 0, write = 0;
+  function visit(i: number, from: number) {
+    if (visited[i] || delta(i, from) > edge) return;
+    visited[i] = 1;
+    if (!data[i * 4 + 3] || delta(i, start) > limit) return;
+    mask[i] = 255;
+    const x = i % w;
+    if (i !== start && (
+      (x > 0 && x + 1 < w && delta(i - 1, i + 1) > edge)
+      || (i >= w && i + w < w * h && delta(i - w, i + w) > edge)
+    )) return;
+    queue[write++] = i;
+  }
+  visit(start, start);
+  while (read < write) {
+    const i = queue[read++];
+    if (i % w > 0) visit(i - 1, i);
+    if (i % w < w - 1) visit(i + 1, i);
+    if (i >= w) visit(i - w, i);
+    if (i + w < w * h) visit(i + w, i);
+  }
+}
+
+function strokeLine(frame: Frame, a: Spot, b: Spot, diameter: number, erase: boolean) {
+  const { source: { width: w, height: h, data }, mask } = frame;
+  const radius = diameter / 2;
+  const count = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (radius * 0.45)));
+  for (let n = 0; n <= count; n++) {
+    const cx = a.x + (b.x - a.x) * n / count;
+    const cy = a.y + (b.y - a.y) * n / count;
+    for (let y = Math.max(0, Math.ceil(cy - radius)); y <= Math.min(h - 1, cy + radius); y++) {
+      const dx = Math.sqrt(Math.max(0, radius * radius - (y - cy) ** 2));
+      for (let x = Math.max(0, Math.ceil(cx - dx)); x <= Math.min(w - 1, cx + dx); x++) {
+        const idx = y * w + x;
+        if (data[idx * 4 + 3]) mask[idx] = erase ? 0 : 255;
+      }
+    }
+  }
+}
+
+// The output buffer has no divider. Only the preview canvas gets a split.
+function tint({ source, mask, output }: Frame, color: string) {
+  const src = source.data, out = output.data;
+  const [r, g, b] = hexToRgb(color);
+  out.set(src);
+  let painted = 0;
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue;
+    const j = i * 4;
+    const light = luminance(src[j], src[j + 1], src[j + 2]);
+    const shade = Math.max(0.08, light / 176);
+    out[j] = r * shade * 0.91 + src[j] * 0.09;
+    out[j + 1] = g * shade * 0.91 + src[j + 1] * 0.09;
+    out[j + 2] = b * shade * 0.91 + src[j + 2] * 0.09;
+    painted++;
+  }
+  return painted;
+}
+
+function show(canvas: HTMLCanvasElement | null, frame: Frame, afterPercent: number) {
+  const { source, output } = frame;
+  const { width, height } = source;
+  if (!canvas) return;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const split = Math.round(width * (100 - afterPercent) / 100);
+  // putImageData ignores a clipping path. Its dirty rectangle limits the original.
+  if (split < width) ctx.putImageData(output, 0, 0);
+  if (split > 0) ctx.putImageData(source, 0, 0, 0, 0, split, height);
+  if (split > 0 && split < width) {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(split - 1, 0, 2, height);
+  }
+}
+
+function navigateChoices(event: React.KeyboardEvent<HTMLDivElement>) {
+  const direction = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1
+    : ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 0;
+  if (!direction) return;
+  const choices = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+  const index = choices.indexOf(event.target as HTMLButtonElement);
+  if (index < 0) return;
+  event.preventDefault();
+  const next = choices[(index + direction + choices.length) % choices.length];
+  next.focus();
+  next.click();
+}
+
 export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStrings; sampleSrc: string }) {
-  const displayRef = useRef<HTMLCanvasElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Immutable originals
-  const baseRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null>(null);
-  const maskRef = useRef<Uint8Array | null>(null);
+  const display = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<Frame | null>(null);
   const undoStack = useRef<Uint8Array[]>([]);
-  const objectUrlRef = useRef<string | null>(null);
-
+  const stroke = useRef<Stroke | null>(null);
+  const generation = useRef(0);
+  const paintTick = useRef(0);
   const [status, setStatus] = useState<Status>("idle");
-  const [errorCode, setErrorCode] = useState<string | null>(null);
-  const [hasPaint, setHasPaint] = useState(false);
+  const [issue, setIssue] = useState("");
+  const [errorReason, setErrorReason] = useState("");
   const [over, setOver] = useState(false);
   const [color, setColor] = useState(PALETTE[1].hex);
   const [brush, setBrush] = useState<"add" | "erase">("add");
   const [tolerance, setTolerance] = useState(32);
   const [brushSize, setBrushSize] = useState(24);
-  const [compare, setCompare] = useState(50);
+  const [compare, setCompare] = useState(100);
+  const [canUndo, setCanUndo] = useState(false);
+  const [hasPaint, setHasPaint] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [fileName, setFileName] = useState("");
-  const [exportUrl, setExportUrl] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const ready = status === "ready";
+  const reading = status === "decoding";
+  const state = status === "error" ? "error" : reading ? "working" : hasPaint ? "success" : "idle";
 
-  const painting = status === "decoding";
-  const state = status === "error" ? "error" : painting ? "working" : hasPaint ? "success" : "idle";
+  useEffect(() => () => { generation.current++; cancelAnimationFrame(paintTick.current); }, []);
+  useEffect(() => {
+    if (ready && frameRef.current) show(display.current, frameRef.current, compare);
+  }, [ready, compare]);
 
-  useEffect(() => () => { if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current); }, []);
-
-  const drawDisplay = useCallback((fraction: number, paintColor?: string) => {
-    const base = baseRef.current;
-    const display = displayRef.current;
-    const mask = maskRef.current;
-    if (!base || !display) return;
-    const { width: w, height: h } = base.canvas;
-    if (display.width !== w) { display.width = w; display.height = h; }
-    const ctx = display.getContext("2d");
-    if (!ctx) return;
-    // Painted-ness is read from the mask, not from the hasPaint state:
-    // hasPaint lags by one render, so a redraw inside floodFill or a swatch
-    // click would otherwise still see the old value and skip the paint.
-    if (mask && maskHasPaint(mask)) {
-      const src = base.ctx.getImageData(0, 0, w, h);
-      const out = ctx.createImageData(w, h);
-      const [cr, cg, cb] = hexToRgb(paintColor ?? color);
-      for (let i = 0; i < mask.length; i++) {
-        const j = i * 4;
-        if (mask[i] === 255) {
-          // Keep the photo's own shading: the paint colour scaled by the
-          // original pixel's brightness against mid grey, slightly blended
-          // with the original so texture survives.
-          const lum = luminance(src.data[j], src.data[j + 1], src.data[j + 2]) / 255;
-          const shade = lum * lum * 0.6 + lum * 0.55; // deepen shadows, lift midtones a little
-          out.data[j] = Math.min(255, cr * shade * 0.92 + src.data[j] * 0.08);
-          out.data[j + 1] = Math.min(255, cg * shade * 0.92 + src.data[j + 1] * 0.08);
-          out.data[j + 2] = Math.min(255, cb * shade * 0.92 + src.data[j + 2] * 0.08);
-          out.data[j + 3] = 255;
-        } else {
-          out.data[j] = src.data[j]; out.data[j + 1] = src.data[j + 1];
-          out.data[j + 2] = src.data[j + 2]; out.data[j + 3] = 255;
-        }
-      }
-      // Compare: the left `(100 - fraction)` of the frame shows the original,
-      // so 100 = fully painted "after", 0 = the untouched photo.
-      const split = Math.round(w * ((100 - fraction) / 100));
-      ctx.putImageData(out, 0, 0);
-      const original = new ImageData(new Uint8ClampedArray(src.data), w, h);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, split, h);
-      ctx.clip();
-      ctx.putImageData(original, 0, 0);
-      ctx.restore();
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.fillRect(split - 1, 0, 2, h);
-    } else {
-      ctx.putImageData(base.ctx.getImageData(0, 0, w, h), 0, 0);
-    }
-  }, [color]);
-
-  const loadBitmap = useCallback(async (source: File | string, isSample: boolean) => {
-    setErrorCode(null);
-    setStatus("decoding");
+  function resetTool() {
+    cancelAnimationFrame(paintTick.current);
+    stroke.current = null;
+    undoStack.current = [];
+    setCanUndo(false);
+    setSaved(false);
+    setIssue("");
+    setBrush("add");
+    setCompare(100);
+    setTolerance(32);
+    setBrushSize(24);
     setHasPaint(false);
-    setExportUrl(null);
+    setColor(PALETTE[1].hex);
+  }
+
+  function startOver() {
+    generation.current++;
+    frameRef.current = null;
+    resetTool();
+    setStatus("idle");
+  }
+
+  async function loadBitmap(source: File | string) {
+    if (reading || exporting) return;
+    const token = ++generation.current;
+    const fail = (reason: string, text: string) => {
+      if (generation.current !== token) return;
+      setErrorReason(reason);
+      setIssue(text);
+      setStatus(frameRef.current ? "ready" : "error");
+      track("task-failed", { reason });
+    };
+    setIssue("");
+    setSaved(false);
+    setOver(false);
+    if (typeof source !== "string") {
+      if (!/^image\/(jpeg|png|webp)$/.test(source.type)) return fail("unsupported_format", t.errorType);
+      if (source.size > 50 * 1024 * 1024) return fail("too_large", formatMessage(t.errorTooLarge, { limit: "50 MB" }));
+    }
+    setStatus("decoding");
+    let temporary: string | undefined;
     try {
-      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-      let url: string;
-      if (typeof source === "string") {
-        url = source;
-      } else {
-        if (!/^image\/(jpeg|png|webp)$/.test(source.type)) {
-          setStatus("error"); setErrorCode("unsupported_format"); track("task-failed", { reason: "unsupported_format" });
-          return;
-        }
-        if (source.size > 50 * 1024 * 1024) {
-          setStatus("error"); setErrorCode("too_large"); track("task-failed", { reason: "too_large" });
-          return;
-        }
-        url = URL.createObjectURL(source);
-        objectUrlRef.current = url;
-        setFileName(source.name);
-      }
-      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("decode"));
-        img.src = url;
-      });
-      const scale = Math.min(1, MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
-      const w = Math.max(1, Math.round(image.naturalWidth * scale));
-      const h = Math.max(1, Math.round(image.naturalHeight * scale));
+      const img = new Image();
+      img.src = typeof source === "string" ? source : (temporary = URL.createObjectURL(source));
+      await img.decode();
+      if (generation.current !== token) return;
+      const scale = Math.min(1, MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
       const canvas = document.createElement("canvas");
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) throw new Error("decode");
-      ctx.drawImage(image, 0, 0, w, h);
-      baseRef.current = { canvas, ctx };
-      maskRef.current = new Uint8Array(w * h);
-      undoStack.current = [];
-      setCompare(50);
+      ctx.drawImage(img, 0, 0, w, h);
+      const pixels = ctx.getImageData(0, 0, w, h);
+      const output = ctx.createImageData(w, h);
+      output.data.set(pixels.data);
+      frameRef.current = { source: pixels, output, mask: new Uint8Array(w * h) };
+      resetTool();
+      show(display.current, frameRef.current, 100);
+      setFileName(typeof source === "string" ? "" : source.name);
       setStatus("ready");
-      drawDisplay(50);
-      track(isSample ? "sample-load" : "photo-load", { width: w, height: h });
+      track(typeof source === "string" ? "sample-load" : "photo-load", { width: w, height: h });
     } catch {
-      setStatus("error"); setErrorCode("decode"); track("task-failed", { reason: "decode" });
+      fail("decode", t.errorDecode);
+    } finally {
+      if (temporary) URL.revokeObjectURL(temporary);
     }
-  }, [drawDisplay]);
+  }
 
-  const repaint = useCallback(() => {
-    drawDisplay(compare);
-    if (hasPaint) track("color-apply", { color, pixels: maskRef.current ? countMask(maskRef.current) : 0 });
-  }, [compare, drawDisplay, hasPaint, color]);
+  function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    if (file) void loadBitmap(file);
+    event.currentTarget.value = "";
+  }
 
-  const floodFill = useCallback((x: number, y: number) => {
-    const base = baseRef.current; const mask = maskRef.current;
-    if (!base || !mask) return;
-    const { canvas } = base;
-    const w = canvas.width, h = canvas.height;
-    if (x < 0 || y < 0 || x >= w || y >= h) return;
-    if (brush === "erase") {
-      undoPush();
-      clearBrush(x, y, mask, w, h, brushSize);
-      setHasPaint(maskHasPaint(mask));
-      drawDisplay(compare);
+  function refresh(next = color) {
+    const frame = frameRef.current;
+    if (!frame) return 0;
+    cancelAnimationFrame(paintTick.current);
+    const pixels = tint(frame, next);
+    setHasPaint(pixels > 0);
+    setSaved(false);
+    setIssue("");
+    setCompare(100);
+    show(display.current, frame, 100);
+    return pixels;
+  }
+
+  function begin(event: ReactPointerEvent<HTMLCanvasElement>) {
+    if (!ready || exporting || event.button !== 0 || stroke.current) return;
+    const frame = frameRef.current;
+    const start = hitPoint(event.currentTarget, event.clientX, event.clientY);
+    if (!frame || !start) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    stroke.current = { id: event.pointerId, start, last: start, moved: false, saved: frame.mask.slice() };
+  }
+
+  function move(event: ReactPointerEvent<HTMLCanvasElement>) {
+    const line = stroke.current, frame = frameRef.current;
+    if (!line || !frame || event.pointerId !== line.id) return;
+    const pt = hitPoint(event.currentTarget, event.clientX, event.clientY);
+    if (!pt || (!line.moved && Math.hypot(pt.x - line.start.x, pt.y - line.start.y) < 5)) return;
+    strokeLine(frame, line.last, pt, brushSize, brush === "erase");
+    line.last = pt;
+    line.moved = true;
+    cancelAnimationFrame(paintTick.current);
+    paintTick.current = requestAnimationFrame(() => refresh());
+  }
+
+  function finish(event: ReactPointerEvent<HTMLCanvasElement>) {
+    const line = stroke.current, frame = frameRef.current;
+    if (!line || !frame || event.pointerId !== line.id) return;
+    stroke.current = null;
+    if (event.type === "pointercancel") {
+      frame.mask.set(line.saved);
+      refresh();
       return;
     }
-    const src = base.ctx.getImageData(0, 0, w, h).data;
-    const start = (y * w + x) * 4;
-    const sr = src[start], sg = src[start + 1], sb = src[start + 2];
-    const tol = tolerance * tolerance * 3;
-    const visited = new Uint8Array(w * h);
-    const queue: number[] = [y * w + x];
-    undoPush();
-    while (queue.length) {
-      const idx = queue.pop() as number;
-      if (visited[idx]) continue;
-      visited[idx] = 1;
-      const j = idx * 4;
-      const dr = src[j] - sr, dg = src[j + 1] - sg, db = src[j + 2] - sb;
-      if (dr * dr + dg * dg + db * db > tol) continue;
-      mask[idx] = 255;
-      const px = idx % w, py = (idx - px) / w;
-      if (px > 0) queue.push(idx - 1);
-      if (px < w - 1) queue.push(idx + 1);
-      if (py > 0) queue.push(idx - w);
-      if (py < h - 1) queue.push(idx + w);
+    if (!line.moved && brush === "add") fill(frame, line.start, tolerance);
+    else strokeLine(frame, line.last, hitPoint(event.currentTarget, event.clientX, event.clientY) ?? line.last, brushSize, brush === "erase");
+    if (frame.mask.some((value, i) => value !== line.saved[i])) {
+      undoStack.current.push(line.saved);
+      if (undoStack.current.length > 20) undoStack.current.shift();
+      setCanUndo(true);
     }
-    setHasPaint(maskHasPaint(mask));
-    drawDisplay(compare);
-    track("mask-confirm", { tolerance, pixels: countMask(mask) });
-  }, [brush, brushSize, compare, drawDisplay, tolerance]);
-
-  function undoPush() {
-    const mask = maskRef.current;
-    if (!mask) return;
-    undoStack.current.push(mask.slice());
-    if (undoStack.current.length > 20) undoStack.current.shift();
+    const pixels = refresh();
+    track("mask-confirm", { tolerance, pixels });
+    if (pixels) track("color-apply", { color, pixels });
   }
 
-  function clearBrush(cx: number, cy: number, mask: Uint8Array, w: number, h: number, size: number) {
-    const r = size / 2;
-    for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(h - 1, Math.ceil(cy + r)); y++)
-      for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(w - 1, Math.ceil(cx + r)); x++) {
-        const dx = x - cx, dy = y - cy;
-        if (dx * dx + dy * dy <= r * r) mask[y * w + x] = 0;
-      }
-  }
-
-  function maskHasPaint(mask: Uint8Array): boolean {
-    for (let i = 0; i < mask.length; i += 97) if (mask[i] === 255) return true;
-    return mask[0] === 255;
-  }
-  function countMask(mask: Uint8Array): number {
-    let n = 0;
-    for (let i = 0; i < mask.length; i++) if (mask[i] === 255) n++;
-    return n;
-  }
-
-  const onCanvasPointer = useCallback((event: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (status !== "ready" || painting) return;
-    const canvas = event.currentTarget;
-    const rect = canvas.getBoundingClientRect();
-    const base = baseRef.current;
-    if (!base) return;
-    const x = Math.floor(((event.clientX - rect.left) / rect.width) * base.canvas.width);
-    const y = Math.floor(((event.clientY - rect.top) / rect.height) * base.canvas.height);
-    floodFill(x, y);
-  }, [floodFill, painting, status]);
-
-  const onFile = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) void loadBitmap(file, false);
-    event.target.value = "";
-  }, [loadBitmap]);
-
-  const onDrop = useCallback((event: ReactMouseEvent | any) => {
-    event.preventDefault();
-    setOver(false);
-    const file = (event.dataTransfer?.files as FileList | undefined)?.[0];
-    if (file) void loadBitmap(file, false);
-  }, [loadBitmap]);
-
-  const undo = useCallback(() => {
+  function undo() {
+    const frame = frameRef.current;
     const previous = undoStack.current.pop();
-    if (!previous || !maskRef.current) return;
-    maskRef.current.set(previous);
-    const still = maskHasPaint(maskRef.current);
-    setHasPaint(still);
-    drawDisplay(compare);
-  }, [compare, drawDisplay]);
+    if (!frame || !previous) return;
+    frame.mask.set(previous);
+    setCanUndo(undoStack.current.length > 0);
+    refresh();
+  }
 
-  const reset = useCallback(() => {
-    const mask = maskRef.current;
-    if (mask) mask.fill(0);
-    undoStack.current = [];
-    setHasPaint(false);
-    setExportUrl(null);
-    drawDisplay(compare);
-  }, [compare, drawDisplay]);
-
-  const exportPng = useCallback(() => {
-    const base = baseRef.current;
-    const display = displayRef.current;
-    if (!base || !display || exporting) return;
+  async function exportPng() {
+    const frame = frameRef.current;
+    if (!frame || exporting) return;
     setExporting(true);
-    track("export", { format: "png" });
-    // A clean export: the painted result at full working resolution, no divider.
-    const w = base.canvas.width, h = base.canvas.height;
-    const keep = display.width;
-    drawDisplay(100); // fully painted frame, no compare split
-    display.toBlob((blob) => {
-      drawDisplay(compare); // put the compare view back
-      setExporting(false);
-      if (!blob) { setErrorCode("export"); return; }
-      if (exportUrl) URL.revokeObjectURL(exportUrl);
+    setSaved(false);
+    setIssue("");
+    try {
+      const clean = document.createElement("canvas");
+      clean.width = frame.output.width;
+      clean.height = frame.output.height;
+      const ctx = clean.getContext("2d");
+      if (!ctx) throw new Error("export");
+      ctx.putImageData(frame.output, 0, 0);
+      const blob = await new Promise<Blob | null>(resolve => clean.toBlob(resolve, "image/png"));
+      if (!blob || frameRef.current !== frame) throw new Error("export");
       const url = URL.createObjectURL(blob);
-      setExportUrl(url);
-      const name = (fileName.replace(/\.[a-z0-9]+$/i, "") || "room") + "-recolored.png";
       const link = document.createElement("a");
-      link.href = url; link.download = name;
+      link.href = url;
+      link.download = (fileName.replace(/\.[a-z0-9]+$/i, "") || "room") + "-recolored.png";
       document.body.appendChild(link); link.click(); link.remove();
-    }, "image/png");
-    void keep;
-  }, [compare, drawDisplay, exportUrl, exporting, fileName]);
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setSaved(true);
+      track("export", { format: "png" });
+    } catch {
+      setIssue(t.exportError);
+    } finally {
+      setExporting(false);
+    }
+  }
 
-  const onCompareKey = (event: KeyboardEvent<HTMLInputElement>) => { event.stopPropagation(); };
-
-  const hint = useMemo(() => {
-    if (status === "idle") return t.startRecolor;
-    if (status === "ready" && !hasPaint) return t.tapHint;
-    return undefined;
-  }, [hasPaint, status, t]);
-
+  const upload = <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} data-shipsite-upload="" disabled={reading || exporting} />;
   return (
     <ToolFrame
-      id="wall-recolor"
-      label={t.toolTitle}
-      state={state}
-      error={state === "error" ? errorCode ?? "error" : undefined}
-      input={
-        status === "idle" || status === "error" ? (
-          <div onDragOver={(e: any) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
-            <Dropzone
-              over={over}
-              file={<input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} data-shipsite-upload="" />}
-              choose={t.choosePhoto}
-            >
-              <p className="wr-drop-text">{t.dropHere}</p>
-            </Dropzone>
-          </div>
-        ) : null
-      }
-      result={
-        status !== "idle" && status !== "error" ? (
-          <figure className="wr-stage" data-painted={hasPaint ? "" : undefined}>
-            <canvas
-              ref={displayRef}
-              className="wr-canvas"
-              onPointerDown={onCanvasPointer}
-              aria-label={hasPaint ? t.statusExported : t.tapHint}
-              role="img"
-            />
-            {hasPaint ? (
-              <div className="wr-compare">
-                <span className="wr-compare-label">{t.before}</span>
-                <input
-                  type="range" min={0} max={100} value={compare}
-                  onChange={(e) => { const v = Number(e.target.value); setCompare(v); drawDisplay(v); }}
-                  onKeyDown={onCompareKey}
-                  aria-label={t.compare}
-                  className="wr-compare-range"
-                />
-                <span className="wr-compare-label">{t.after}</span>
-              </div>
-            ) : null}
-          </figure>
-        ) : null
-      }
+      id="wall-recolor" label={t.toolTitle} className={ready ? "wr-editing" : "wr-picker"}
+      state={state} error={state === "error" ? errorReason : undefined}
+      input={!ready ? (
+        <div onDragOver={(e) => {e.preventDefault();setOver(true);}} onDragLeave={() => setOver(false)}
+          onDrop={(e) => {e.preventDefault();setOver(false);const file = e.dataTransfer.files[0];if (file) void loadBitmap(file);}}>
+          <Dropzone over={over}>
+            <svg className="wr-picture" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="7" width="38" height="34" rx="5"/><circle cx="17" cy="18" r="4"/><path d="m6 35 9-8 6 5 12-13 10 11"/>
+            </svg>
+            <p className="wr-drop-text">{reading ? t.working : t.startRecolor}</p>
+            <p className="wr-types">{t.fileHint}</p>
+            <div className="wr-start">
+              <label className="ss-file ss-secondary wr-file-main">{t.choosePhoto}{upload}</label>
+              <button type="button" className="ss-secondary" disabled={reading} onClick={() => void loadBitmap(sampleSrc)}>{t.trySample}</button>
+            </div>
+            {issue ? <p className="wr-error" role="alert">{issue}</p> : null}
+          </Dropzone>
+        </div>
+      ) : null}
+      result={ready ? (
+        <figure className="wr-stage" data-painted={hasPaint ? "" : undefined}>
+          <canvas ref={display} className="wr-canvas" onPointerDown={begin} onPointerMove={move}
+            onPointerUp={finish} onPointerCancel={finish} aria-label={t.tapHint} role="img" />
+          {hasPaint ? <div className="wr-compare">
+            <span className="wr-compare-label">{t.before}</span>
+            <input type="range" min={0} max={100} value={compare} onChange={e=>setCompare(Number(e.target.value))}
+              aria-label={t.compare} className="wr-compare-range" />
+            <span className="wr-compare-label">{t.after}</span>
+          </div> : <figcaption className="wr-tip">{t.recolorReady}</figcaption>}
+        </figure>
+      ) : null}
     >
-      {status === "ready" ? (
-        <div className="wr-controls">
-          <Fields>
-            <Field label={t.colorLabel}>
-              <div className="wr-swatches" role="radiogroup" aria-label={t.colorLabel}>
-                {PALETTE.map((swatch) => (
-                  <button
-                    key={swatch.hex}
-                    type="button"
-                    role="radio"
-                    aria-checked={color === swatch.hex}
-                    className="wr-swatch"
-                    style={{ background: swatch.hex }}
-                    title={swatch.name}
-                    aria-label={swatch.name}
-                    onClick={() => { setColor(swatch.hex); if (maskRef.current && maskHasPaint(maskRef.current)) drawDisplay(compare, swatch.hex); }}
-                  />
-                ))}
-              </div>
-            </Field>
-          </Fields>
-          <div className="wr-actions">
-            <div className="wr-toggle" role="radiogroup" aria-label={brush === "add" ? t.brushAdd : t.brushErase}>
-              <button type="button" role="radio" aria-checked={brush === "add"} onClick={() => setBrush("add")} className={brush === "add" ? "wr-toggle-btn on" : "wr-toggle-btn"}>{t.brushAdd}</button>
-              <button type="button" role="radio" aria-checked={brush === "erase"} onClick={() => setBrush("erase")} className={brush === "erase" ? "wr-toggle-btn on" : "wr-toggle-btn"}>{t.brushErase}</button>
+      {ready ? <div className="wr-controls">
+        <Fields>
+          <Field label={t.colorLabel}>
+            <div className="wr-swatches" role="radiogroup" aria-label={t.colorLabel} onKeyDown={navigateChoices}>
+              {PALETTE.map(swatch => <button key={swatch.hex} type="button" role="radio" aria-checked={color === swatch.hex} tabIndex={color === swatch.hex ? 0 : -1}
+                className="wr-swatch" style={{background:swatch.hex}} title={swatch.name} aria-label={swatch.name}
+                onClick={() => {setColor(swatch.hex);const pixels=refresh(swatch.hex);if (pixels) track("color-apply",{color:swatch.hex,pixels});}} />)}
             </div>
-            <div className="wr-minor">
-              <button type="button" className="ss-secondary" onClick={undo} disabled={undoStack.current.length === 0}>{t.undo}</button>
-              <button type="button" className="ss-secondary" onClick={reset} disabled={!hasPaint}>{t.reset}</button>
-            </div>
+          </Field>
+        </Fields>
+        <div className="wr-actions">
+          <div className="wr-toggle" role="radiogroup" aria-label={t.mode} onKeyDown={navigateChoices}>
+            <button type="button" role="radio" aria-checked={brush==="add"} tabIndex={brush==="add"?0:-1} onClick={()=>setBrush("add")} className={brush==="add"?"wr-toggle-btn on":"wr-toggle-btn"}>{t.brushAdd}</button>
+            <button type="button" role="radio" aria-checked={brush==="erase"} tabIndex={brush==="erase"?0:-1} onClick={()=>setBrush("erase")} className={brush==="erase"?"wr-toggle-btn on":"wr-toggle-btn"}>{t.brushErase}</button>
           </div>
-          <div className="wr-export">
-            <PrimaryAction
-              onClick={exportPng}
-              aria-disabled={exporting}
-              hint={exporting ? t.exportWorking : undefined}
-            >
-              {exporting ? t.exportWorking : t.exportPng}
-            </PrimaryAction>
-            {exportUrl ? <p className="wr-note" role="status">{t.statusExported}</p> : null}
-          </div>
+          <button type="button" className="ss-secondary" onClick={undo} disabled={!canUndo}>{t.undo}</button>
         </div>
-      ) : null}
-      {status === "idle" || status === "error" ? (
-        <div className="wr-start">
-          <button type="button" className="ss-secondary" onClick={() => void loadBitmap(sampleSrc, true)}>{t.trySample}</button>
-          {errorCode ? <p className="wr-error" role="alert">{errorCode === "too_large" ? formatMessage(t.errorTooLarge, { limit: "50 MB" }) : errorCode === "unsupported_format" ? t.errorType : t.errorDecode}</p> : null}
-        </div>
-      ) : null}
-      {status === "ready" ? (
         <details className="wr-more">
-          <summary>More options</summary>
+          <summary>{t.options}</summary>
           <Fields>
-            <Field label="Edge tolerance" htmlFor="wr-tol" value={tolerance}>
-              <input id="wr-tol" type="range" min={8} max={80} value={tolerance}
-                onChange={(e) => setTolerance(Number(e.target.value))} className="wr-range" />
+            <Field label={t.tolerance} htmlFor="wr-tol" value={tolerance}>
+              <input id="wr-tol" type="range" min={8} max={80} value={tolerance} onChange={e=>setTolerance(Number(e.target.value))} className="wr-range" />
             </Field>
-            <Field label="Eraser size" htmlFor="wr-brush" value={brushSize}>
-              <input id="wr-brush" type="range" min={8} max={80} value={brushSize}
-                onChange={(e) => setBrushSize(Number(e.target.value))} className="wr-range" />
+            <Field label={t.brushSize} htmlFor="wr-brush" value={brushSize}>
+              <input id="wr-brush" type="range" min={8} max={80} value={brushSize} onChange={e=>setBrushSize(Number(e.target.value))} className="wr-range" />
             </Field>
           </Fields>
         </details>
-      ) : null}
+        <div className="wr-minor">
+          <label className="ss-file ss-secondary">{t.replacePhoto}{upload}</label>
+          <button type="button" className="ss-secondary" onClick={startOver} disabled={exporting}>{t.reset}</button>
+        </div>
+        <div className="wr-export">
+          <PrimaryAction onClick={exportPng} aria-disabled={exporting}>{exporting ? t.exportWorking : t.exportPng}</PrimaryAction>
+          {saved ? <p className="wr-note" role="status">{t.statusExported}</p> : null}
+          {issue ? <p className="wr-error" role="alert">{issue}</p> : null}
+        </div>
+      </div> : null}
     </ToolFrame>
   );
 }
+

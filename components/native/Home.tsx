@@ -7,7 +7,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import siteConfig from "@/lib/site-config.json";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock } from "./Site";
-import WallRecolor from "./WallRecolor";
+import WallRecolor, { SamplePaintPair } from "./WallRecolor";
 
 const SAMPLE_ROOM = "/images/sample-room.png";
 
@@ -35,6 +35,7 @@ export default function Home({ content }: NativeRouteProps) {
           <WallRecolor strings={t} sampleSrc={SAMPLE_ROOM} />
         </section>
       ) : null}
+      {tool ? <SamplePaintPair src={SAMPLE_ROOM} /> : null}
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} />
       {closing ? (

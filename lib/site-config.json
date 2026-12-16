@@ -104,7 +104,7 @@
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "Privacy Policy: Local Editing and Paid Room Restyling",
+      "title": "Room Redesign AI Privacy Policy: Local Editing and Paid Restyling",
       "description": "How Room Redesign AI handles your room photo: local editing never uploads it, paid restyling sends it to the server, and what your account and payment data are.",
       "index": true,
       "canonical": "/privacy/",

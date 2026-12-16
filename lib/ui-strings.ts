@@ -16,6 +16,12 @@ const primary = {
   // The wall recolor tool
   toolTitle: "Wall color editor",
   choosePhoto: "Choose photo",
+  fileHint: "Drop a JPG, PNG or WebP here. Your photo stays on this device.",
+  replacePhoto: "Change photo",
+  mode: "Paint mode",
+  options: "More options",
+  tolerance: "Edge tolerance",
+  brushSize: "Brush size",
   dropHere: "Drop a room photo here, or",
   trySample: "Try the sample room",
   startRecolor: "Add a room photo to start",

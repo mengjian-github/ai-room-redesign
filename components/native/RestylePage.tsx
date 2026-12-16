@@ -10,7 +10,7 @@ import { PageShell, Sections, FaqBlock, paras } from "./Site";
 
 export default function RestylePage({ content }: NativeRouteProps) {
   const tool = content.sections.find((s) => s.id === "tool");
-  const rest = content.sections.filter((s) => s.id !== "tool");
+  const rest = content.sections.filter((s) => s.id !== "tool" && s.id !== "faq");
 
   return (
     <PageShell>
@@ -38,7 +38,7 @@ export default function RestylePage({ content }: NativeRouteProps) {
         </Section>
       ) : null}
       <Sections sections={rest} />
-      <FaqBlock faq={content.faq} />
+      <FaqBlock faq={content.faq} intro={content.sections.find(s => s.id === "faq")} />
       <Closing
         id="back-to-tool"
         title="Try what works today"

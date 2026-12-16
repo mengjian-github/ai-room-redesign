@@ -21,8 +21,15 @@ export function Sections({ sections }: { sections: PageSection[] }) {
   return (
     <>
       {sections.map((section) => (
-        <Section key={section.id} id={section.id} title={section.title}>
+        <Section key={section.id} id={section.id === "policy" ? "policy-details" : section.id} title={section.title}>
           {paras(section.body)}
+          {section.steps?.length ? (
+            <ol className="rr-steps">
+              {section.steps.map((step, index) => (
+                <li key={index}><strong>{inline(step.title)}</strong><span>{inline(step.body)}</span></li>
+              ))}
+            </ol>
+          ) : null}
           {section.items?.length ? (
             <ul className="rr-list">
               {section.items.map((item) => (
@@ -50,7 +57,7 @@ export function Sections({ sections }: { sections: PageSection[] }) {
                   {section.table.rows.map((row, index) => (
                     <tr key={index}>
                       {row.cells.map((cell, cellIndex) => (
-                        <td key={cellIndex}>{inline(cell)}</td>
+                        <td key={cellIndex} data-column={section.table?.columns[cellIndex]}>{inline(cell)}</td>
                       ))}
                     </tr>
                   ))}
@@ -65,10 +72,11 @@ export function Sections({ sections }: { sections: PageSection[] }) {
 }
 
 /** The questions that remain once the page has made its case. */
-export function FaqBlock({ faq, id = "faq" }: { faq?: PageContent["faq"]; id?: string }) {
+export function FaqBlock({ faq, id = "faq", intro }: { faq?: PageContent["faq"]; id?: string; intro?: PageSection }) {
   if (!faq?.length) return null;
   return (
-    <Section id={id} title="Frequently asked questions">
+    <Section id={id} title={intro?.title || "Frequently asked questions"}>
+      {intro?.body ? paras(intro.body) : null}
       <Faq items={faq.map((entry) => ({ question: entry.question, answer: entry.answer }))} />
     </Section>
   );

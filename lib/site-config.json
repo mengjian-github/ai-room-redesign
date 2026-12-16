@@ -1344,5 +1344,14 @@
       "own_domain",
       "google_sign_in"
     ]
+  },
+  "analyticsTags": {
+    "ga4": "G-WK2XXP9XX8",
+    "clarity": "ztpumtosm6",
+    "gtm": "GTM-PZ6JLTJ7",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "ai-room-redesign.com"
+    }
   }
 }

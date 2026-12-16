@@ -14,7 +14,7 @@
     {
       "id": "try-colors",
       "title": "Pick a paint color, see it on the wall instantly",
-      "body": "Choose one color from the palette and the wall updates the moment you pick it. Each wall on your photo is its own selection, so you can test one accent wall, all four walls, or different colors on different walls. This is the wall paint visualizer step: real recoloring on the photo you took, not a suggestion of what it might look like."
+      "body": "Choose one color from the paint palette and every wall area in your confirmed mask updates the moment you tap it. One photo pass carries one paint color. To try a different color on another wall, export the PNG, choose Change photo, load that PNG back in and tap the next wall. This is the wall paint visualizer step: real recoloring on the photo you took, one honest color at a time — not a suggestion of what it might look like."
     },
     {
       "id": "real-light",
@@ -24,11 +24,11 @@
     {
       "id": "compare-schemes",
       "title": "Compare wall colors on the same photo",
-      "body": "One-tap color schemes pull from the paint palette so you can flip through several combinations without redoing the mask. As a wall color changer it works like flipping paint chips, only on your room: cycle a scheme, judge it, cycle to the next, and keep the winner.",
+      "body": "Tap a swatch to try another color on the same selection. Use the Before and After slider to compare the new color with the original photo.",
       "items": [
         {
           "title": "Same photo, many candidates",
-          "body": "Because the mask is saved, switching colors costs nothing — the walls you selected are reused for every scheme you try."
+          "body": "Because the mask is saved, switching colors costs nothing — the walls you selected are reused for every color you try."
         }
       ]
     },
@@ -45,7 +45,7 @@
     {
       "id": "from-preview-to-paint",
       "title": "From preview to paint store",
-      "body": "When a color survives every scheme you threw at it, buy the smallest sample pot of it and paint a real patch on the actual wall. Look at it in morning light and evening light. If the patch still looks right, you have your color — and you can scroll back to the visualizer to try the next room, or explore a broader redesign with [AI room restyling](/ai-room-restyling/)."
+      "body": "Once you have chosen a color, buy the smallest sample pot of it and paint a real patch on the actual wall. Look at it in morning light and evening light. If the patch still looks right, you have your color — and you can scroll back to the visualizer to try the next room, or explore a broader redesign with [AI room restyling](/ai-room-restyling/)."
     }
   ],
   "faq": [
@@ -63,7 +63,19 @@
     },
     {
       "question": "How accurate is the on-screen color?",
-      "answer": "It is accurate to your screen, not to the paint. Screens render color differently from pigment, so treat the preview as a way to compare and narrow down candidates, and confirm the final choice with a physical sample patch."
+      "answer": "A screen makes color with red, green and blue light; paint makes it with pigment that absorbs light. Your display's brightness, white balance and any night-shift tint all shift what you see, and two phones can show the same swatch differently. Use the preview to rank candidates against each other, then confirm the winner against a physical color card or sample patch under the room's own light."
+    },
+    {
+      "question": "Does the preview show matte versus satin sheen?",
+      "answer": "No. The editor swaps color only; sheen is how a finish reflects light, and a flat photo cannot simulate it. Matte hides wall bumps, satin wipes clean but can flash glare in raking light. Pick the color here, then pick the sheen from the finish label on the can."
+    },
+    {
+      "question": "Should I still buy physical color cards?",
+      "answer": "Yes — they close the gap the screen leaves. Fan-deck cards and peel-and-stick samples show the real pigment under your room's own light. Narrow to two or three candidates in the visualizer, then hold those cards against the actual wall before buying."
+    },
+    {
+      "question": "Can different walls have different colors in one preview?",
+      "answer": "One preview pass carries one color across the whole confirmed mask. For an accent wall plus a second color, export the first result as a PNG, load it back via Change photo, and select the next wall. Each pass shows exactly what one paint color does."
     }
   ]
 }

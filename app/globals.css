@@ -379,8 +379,10 @@
 .wr-more summary { cursor: pointer; padding: 8px 0; color: var(--ink-soft, #5a6b64); }
 .wr-start { margin-block-start: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
-/* Reading measure the kit's prose blocks keep */
-main p { max-inline-size: 76ch; }
+/* Reading measure the kit's prose blocks keep. This site's body face renders
+   ~9.2px of text per character at its reading size, so a `ch` cap must sit
+   well under 76 or lines run past 90 characters; 60ch ≈ 78 characters here. */
+main p { max-inline-size: 60ch; }
 .wr-stage p, .wr-actions p, .wr-hint p, .wr-drop p, .rr-plan p, .rr-footer-note, .rr-footer-smallprint p { max-inline-size: none; }
 
 /* FAQ: separate with space, not hairlines */

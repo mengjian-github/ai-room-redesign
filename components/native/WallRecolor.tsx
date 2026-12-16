@@ -80,6 +80,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
     if (mask && maskHasPaint(mask)) {
       const src = base.ctx.getImageData(0, 0, w, h);
       const out = ctx.createImageData(w, h);
+      const original = new ImageData(new Uint8ClampedArray(src.data), w, h);
       const [cr, cg, cb] = hexToRgb(paintColor ?? color);
       for (let i = 0; i < mask.length; i++) {
         const j = i * 4;
@@ -100,17 +101,15 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
       }
       // Compare: the left `(100 - fraction)` of the frame shows the original,
       // so 100 = fully painted "after", 0 = the untouched photo.
+      // putImageData ignores the clip path, so the original side is written
+      // with the dirty-rect form (only the split region), never via clip.
       const split = Math.round(w * ((100 - fraction) / 100));
       ctx.putImageData(out, 0, 0);
-      const original = new ImageData(new Uint8ClampedArray(src.data), w, h);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, split, h);
-      ctx.clip();
-      ctx.putImageData(original, 0, 0);
-      ctx.restore();
-      ctx.fillStyle = "rgba(255,255,255,0.9)";
-      ctx.fillRect(split - 1, 0, 2, h);
+      if (split > 0) ctx.putImageData(original, 0, 0, 0, 0, split, h);
+      if (split > 0 && split < w) {
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillRect(split - 1, 0, 2, h);
+      }
     } else {
       ctx.putImageData(base.ctx.getImageData(0, 0, w, h), 0, 0);
     }

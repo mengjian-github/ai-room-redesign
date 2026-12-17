@@ -49,7 +49,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
           <div className="rr-billing-details">
             <h3>Billing details</h3>
             {paras((content.heroText ?? "").replace("the plans below sell", "the paid plans cover"))}
-            <p>The introductory Restyle price is for new customers. The next month costs $7.99. Restyle yearly is a single $79 payment and Studio yearly is a single $199 payment.</p>
+            <p>Restyle and Studio yearly plans are billed in one payment each year.</p>
             <p>Switch between monthly and yearly at any time. Changes apply at the next renewal. Unused monthly restyles do not carry over.</p>
             <p className="rr-plan-terms">
               Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. Buying the 24-Hour Pass starts its clock: all 30 restyles land in one account and expire 24 hours after checkout, so buy it only when you are ready to restyle.

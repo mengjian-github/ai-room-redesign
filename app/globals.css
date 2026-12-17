@@ -545,7 +545,7 @@ main article .rr-price-options > .ss-container { max-width: 1120px; gap: 0; }
 .rr-price-options .ss-plan-periods { margin-inline: auto; }
 .rr-price-options .ss-plan-periods label { padding: 11px 24px; min-height: 44px; cursor: pointer; }
 .rr-price-options .ss-plan-periods label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
-.rr-price-options .ss-plans { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; gap: 16px; }
+.rr-price-options .ss-plans { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; gap: 16px; }
 .rr-price-options .ss-plan {
   display: flex; flex-direction: column; gap: 14px; align-items: stretch;
   border: 1px solid var(--line); padding: clamp(18px,1.6vw,24px); border-radius: 16px; background: var(--surface);
@@ -566,9 +566,6 @@ main article #comparison > .ss-container { max-width: 1120px; }
 #comparison tr > :first-child { font-weight: 700; }
 @media (min-width: 861px) {
   #comparison table :is(th, td) { overflow-wrap: normal; word-break: normal; }
-}
-@media (max-width: 1024px) {
-  .rr-price-options .ss-plans { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 860px) {
   .rr-header-end > .rr-cta-link { display: none; }

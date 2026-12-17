@@ -140,7 +140,7 @@
     },
     {
       "question": "Who gets the $4 first month?",
-      "answer": "New customers, on their first purchase only. If you cancel and come back later, the first month is $7.99 again."
+      "answer": "New customers, on their first purchase only. If you cancel and come back later, you pay the regular monthly rate from the start."
     }
   ],
   "schema": {
@@ -230,7 +230,7 @@
             "name": "Who gets the $4 first month?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "New customers, on their first purchase only. If you cancel and come back later, the first month is $7.99 again."
+              "text": "New customers, on their first purchase only. If you cancel and come back later, you pay the regular monthly rate from the start."
             }
           }
         ]

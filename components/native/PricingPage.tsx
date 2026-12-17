@@ -60,6 +60,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       ) : null}
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} intro={intro} />
+      <p className="ss-container"><small>Last updated <time dateTime="2026-12-16">December 16, 2026</time></small></p>
     </PageShell>
   );
 }

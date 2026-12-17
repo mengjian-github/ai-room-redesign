@@ -17,12 +17,16 @@ export default function RestylePage({ content }: NativeRouteProps) {
       <Section id="top" level={1} title={content.h1}>
         {tool ? (
           <div className="rr-soon-panel" id="tool" data-state="soon">
-            <strong className="rr-status">Coming soon</strong>
-            <p>Whole-room restyling will change furniture, finishes and lighting. It is not on sale yet.</p>
+            <strong className="rr-status">Full-room generation is not yet available.</strong>
+            <h2>Can I restyle my room from a photo today?</h2>
+            <p>You can try new wall colors for free. If you want an AI room redesign from photo uploads that replaces your furniture or changes the layout, this editor won’t do that.</p>
+            <p>Open a photo of your living room in the browser. Select the beige wall behind your gray sofa, then try a few paint colors.</p>
             <Link href="/#tool" className="rr-button rr-button-primary">
               Open the free wall color editor
             </Link>
-            <p>Preview paint on your own photo today. <Link href="/wall-color-visualizer/">See how it works</Link>.</p>
+            <h2>What changes in this photo, and what stays put?</h2>
+            <p>Choose Sage Green and only the selected wall turns green. The sofa stays gray, the coffee table stays in front of it and the room layout stays the same.</p>
+            <p>Compare the green wall with the beige original, then export the recolored photo as a PNG. <Link href="/wall-color-visualizer/">See how it works</Link>.</p>
           </div>
         ) : null}
         <details className="rr-service-info">

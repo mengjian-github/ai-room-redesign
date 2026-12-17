@@ -198,6 +198,15 @@ async function retainedStyle(request, response, env, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
+    const incoming = new URL(request.url);
+    if (env.SHIPSITE_ENVIRONMENT === "production" && incoming.hostname.endsWith(".workers.dev") && env.NEXT_PUBLIC_SITE_URL) {
+      const destination = new URL(env.NEXT_PUBLIC_SITE_URL);
+      if (destination.hostname !== incoming.hostname) {
+        destination.pathname = incoming.pathname;
+        destination.search = incoming.search;
+        return Response.redirect(destination.href, 301);
+      }
+    }
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);

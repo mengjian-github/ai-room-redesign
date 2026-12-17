@@ -2,6 +2,7 @@
 // under the headline, with what to write and what sits outside support on
 // either side, in the approved copy's order.
 import { Section } from "@/components/Layout";
+import { siteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, paras } from "./Site";
 import { ContactForm } from "./ContactForm";
@@ -11,6 +12,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
     <PageShell>
       <Section id="message" level={1} title={content.h1}>
         {paras(content.heroText ?? "")}
+        <p>Email: <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
         <ContactForm
           labels={{
             email: "Your email",

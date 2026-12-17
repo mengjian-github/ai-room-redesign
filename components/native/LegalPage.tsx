@@ -4,6 +4,7 @@
 // arrives through the `content` prop.
 import Link from "next/link";
 import { Section, Closing } from "@/components/Layout";
+import { siteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, LastUpdated, paras } from "./Site";
 
@@ -12,6 +13,7 @@ export function LegalPage({ route, content }: NativeRouteProps) {
     <PageShell>
       <Section id="policy" level={1} title={content.h1}>
         {paras(content.heroText ?? "")}
+        <p>Email: <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
       </Section>
       <Sections sections={content.sections} />
       <FaqBlock faq={content.faq} />

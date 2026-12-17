@@ -1,6 +1,7 @@
 {
   "title": "Room Redesign AI: Free Private Wall Color Editor",
   "description": "Recolor walls in your room photo locally in your browser. No sign-up, no uploads, no inference APIs. Refine the mask, compare colors and export a PNG for free.",
+  "contactEmail": "hello@ai-room-redesign.com",
   "brandName": "Room Redesign AI",
   "domain": "ai-room-redesign.shipsite-preview.dev",
   "language": "en",

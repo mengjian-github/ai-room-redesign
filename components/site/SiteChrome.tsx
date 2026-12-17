@@ -89,6 +89,7 @@ export function SiteFooter({ config }: ChromeProps) {
             ) : null}
             <span className="rr-brand-name">{config.brandName}</span>
           </Link>
+          <a className="rr-footer-link" style={{ overflowWrap: "anywhere" }} href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
           {config.footerNote ? <p className="rr-footer-note">{config.footerNote}</p> : null}
         </div>
         {(config.footerGroups ?? []).map((group) => (

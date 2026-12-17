@@ -320,6 +320,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${homeUrl}#organization`,
+    email: config.contactEmail,
     name: config.brandName,
     url: homeUrl,
     ...(config.brandLogo ? { logo: absoluteSiteUrl(config.brandLogo) } : {}),

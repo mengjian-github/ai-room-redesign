@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { Section, Closing } from "@/components/Layout";
 import type { NativeRouteProps } from "./registry";
-import { PageShell, Sections, FaqBlock, paras } from "./Site";
+import { PageShell, Sections, FaqBlock, paras, LastUpdated } from "./Site";
 
 export default function RestylePage({ content }: NativeRouteProps) {
   const tool = content.sections.find((s) => s.id === "tool");
@@ -34,6 +34,7 @@ export default function RestylePage({ content }: NativeRouteProps) {
       </Section>
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} intro={content.sections.find(s => s.id === "faq")} />
+      <LastUpdated />
       <Closing
         id="back-to-tool"
         title="Try what works today"

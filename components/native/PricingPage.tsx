@@ -2,7 +2,7 @@ import Link from "next/link";
 import WeeklyResults from "./WeeklyResults";
 import { Section, Plans, PlanCard, inline } from "@/components/Layout";
 import type { NativeRouteProps } from "./registry";
-import { PageShell, Sections, FaqBlock, paras } from "./Site";
+import { PageShell, Sections, FaqBlock, paras, LastUpdated } from "./Site";
 
 export default function PricingPage({ content }: NativeRouteProps) {
   const plans = content.sections.find(s => s.id === "plans");
@@ -60,7 +60,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       ) : null}
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} intro={intro} />
-      <p className="ss-container"><small>Last updated <time dateTime="2026-12-16">December 16, 2026</time></small></p>
+      <LastUpdated />
     </PageShell>
   );
 }

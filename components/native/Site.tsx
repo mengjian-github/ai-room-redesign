@@ -3,7 +3,7 @@
 // Server components: they read the page's frozen `content` prop only.
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Section, Faq, inline } from "@/components/Layout";
+import { Container, Section, Faq, inline } from "@/components/Layout";
 import type { PageSection, PageContent } from "@/lib/content";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
@@ -79,6 +79,18 @@ export function FaqBlock({ faq, id = "faq", intro }: { faq?: PageContent["faq"];
       {intro?.body ? paras(intro.body) : null}
       <Faq items={faq.map((entry) => ({ question: entry.question, answer: entry.answer }))} />
     </Section>
+  );
+}
+
+export function LastUpdated() {
+  return (
+    <Container>
+      <p>
+        <small>
+          Last updated <time dateTime="2026-12-16">December 16, 2026</time>
+        </small>
+      </p>
+    </Container>
   );
 }
 

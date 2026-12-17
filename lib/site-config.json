@@ -1353,13 +1353,13 @@
     }
   ],
   "footerNote": "Room Redesign AI is an independent site run by its owner and is not affiliated with any paint brand or AI provider. The free editor runs entirely on your device; AI restyling is a paid feature that sends your photo to the server only after you sign in and buy a plan.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "accounts_missing",
     "deferred": [
       "google_sign_in"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-WK2XXP9XX8",
     "clarity": "ztpumtosm6",

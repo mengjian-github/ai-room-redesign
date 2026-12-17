@@ -5,9 +5,9 @@
 import Link from "next/link";
 import { Section, Closing } from "@/components/Layout";
 import type { NativeRouteProps } from "./registry";
-import { PageShell, Sections, FaqBlock, paras } from "./Site";
+import { PageShell, Sections, FaqBlock, LastUpdated, paras } from "./Site";
 
-export function LegalPage({ content }: NativeRouteProps) {
+export function LegalPage({ route, content }: NativeRouteProps) {
   return (
     <PageShell>
       <Section id="policy" level={1} title={content.h1}>
@@ -15,6 +15,7 @@ export function LegalPage({ content }: NativeRouteProps) {
       </Section>
       <Sections sections={content.sections} />
       <FaqBlock faq={content.faq} />
+      {route.path === "/privacy/" ? <LastUpdated /> : null}
       <Closing
         id="reach-us"
         title="Still have a question?"

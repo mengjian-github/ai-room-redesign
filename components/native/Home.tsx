@@ -6,7 +6,7 @@ import { Section, Closing } from "@/components/Layout";
 import { uiStringsFor } from "@/lib/ui-strings";
 import siteConfig from "@/lib/site-config.json";
 import type { NativeRouteProps } from "./registry";
-import { PageShell, Sections, FaqBlock } from "./Site";
+import { PageShell, Sections, FaqBlock, LastUpdated } from "./Site";
 import WallRecolor, { SamplePaintPair } from "./WallRecolor";
 
 const SAMPLE_ROOM = "/images/sample-room.png";
@@ -38,7 +38,7 @@ export default function Home({ content }: NativeRouteProps) {
       {tool ? <SamplePaintPair src={SAMPLE_ROOM} /> : null}
       <Sections sections={rest} />
       <FaqBlock faq={content.faq} />
-      <p className="ss-container"><small>Last updated <time dateTime="2026-12-16">December 16, 2026</time></small></p>
+      <LastUpdated />
       {closing ? (
         <Closing
           id="back-to-tool"

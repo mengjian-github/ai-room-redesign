@@ -20,7 +20,7 @@ export function VisitorMenu() {
     <dialog ref={panel} aria-label="Room Redesign AI account">
       <h2>Room Redesign AI</h2>
       {active ? <><p>{account.user.email}</p><button type="button" onClick={logout}>Sign out</button>{error && <p role="alert">Could not sign out. Try again.</p>}</> : <>
-        <p>ShipSite provides your account. Free editing stays local and needs no account.</p>
+        <p>Use Google to sign in to Room Redesign AI. Free editing stays local and needs no account.</p>
         <p>Google shares your ID, email and basic profile to identify you. Remove access in your Google Account connections.</p>
         <p><a href="/privacy/">Privacy policy</a></p>
         <AccountAreaView account={account} />

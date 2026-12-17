@@ -176,6 +176,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
   const [canUndo, setCanUndo] = useState(false);
   const [hasPaint, setHasPaint] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [scaledSize, setScaledSize] = useState<{ width: number; height: number } | null>(null);
   const [fileName, setFileName] = useState("");
   const [saved, setSaved] = useState(false);
   const ready = status === "ready";
@@ -205,6 +206,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
   function startOver() {
     generation.current++;
     frameRef.current = null;
+    setScaledSize(null);
     resetTool();
     setStatus("idle");
   }
@@ -246,6 +248,7 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
       output.data.set(pixels.data);
       frameRef.current = { source: pixels, output, mask: new Uint8Array(w * h) };
       resetTool();
+      setScaledSize(scale < 1 ? { width: w, height: h } : null);
       show(display.current, frameRef.current, 100);
       setFileName(typeof source === "string" ? "" : source.name);
       setStatus("ready");
@@ -438,6 +441,11 @@ export default function WallRecolor({ strings: t, sampleSrc }: { strings: UiStri
           <button type="button" className="ss-secondary" onClick={startOver} disabled={exporting}>{t.reset}</button>
         </div>
         <div className="wr-export">
+          {scaledSize ? (
+            <p className="wr-note" data-role="local-png-size" role="status" style={{ marginBottom: 10 }}>
+              This photo was resized for local editing. Your PNG will be {scaledSize.width} × {scaledSize.height} pixels (up to {MAX_EDGE} on the longer side).
+            </p>
+          ) : null}
           <PrimaryAction onClick={exportPng} aria-disabled={exporting}>{exporting ? t.exportWorking : t.exportPng}</PrimaryAction>
           {saved ? <p className="wr-note" role="status">{t.statusExported}</p> : null}
           {issue ? <p className="wr-error" role="alert">{issue}</p> : null}

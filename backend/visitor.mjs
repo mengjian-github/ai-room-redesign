@@ -1,16 +1,24 @@
-import { base64url, createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
+import { base64url, createRemoteJWKSet, customFetch, jwtVerify, SignJWT } from 'jose';
+
+// Workers supports manual redirects. Never forward OAuth credentials or
+// consume a redirected response, including during JOSE key refreshes.
+async function googleFetch(url, init) {
+  const response = await fetch(url, {...init, redirect:'manual'});
+  if (response.status >= 300 && response.status < 400) throw Error('Unexpected Google redirect');
+  return response;
+}
 
 // Resolve Google's published signing keys through its OIDC metadata.
 let keySet;
 async function googleKey(header, token) {
   if (!keySet) {
     const issuer = 'https://accounts.google.com';
-    const metadata = await fetch(issuer + '/.well-known/openid-configuration', {redirect:'error', signal:AbortSignal.timeout(5000)});
+    const metadata = await googleFetch(issuer + '/.well-known/openid-configuration', { signal:AbortSignal.timeout(5000)});
     if (!metadata.ok) throw Error('Discovery unavailable');
     const doc = await metadata.json();
     const uri = new URL(doc.jwks_uri);
     if (doc.issuer !== issuer || uri.protocol !== 'https:' || uri.host !== 'www.googleapis.com' || uri.pathname !== '/oauth2/v3/certs' || uri.search || uri.hash || uri.username || uri.password) throw Error('Unexpected signing key location');
-    keySet = createRemoteJWKSet(uri);
+    keySet = createRemoteJWKSet(uri, {[customFetch]:googleFetch});
   }
   return keySet(header, token);
 }
@@ -76,8 +84,8 @@ export async function visitor(request, env) {
     set(flow,'',0);
     const {payload:t} = await jwtVerify(ticket,bytes(client_secret),{algorithms:['HS256'],requiredClaims:['exp','nonce','state','verifier']});
     if (!params.get('code') || params.has('error') || params.getAll('code').length!==1 || params.getAll('state').length!==1 || params.get('state')!==t.state) return go('/?login=failed');
-    const response = await fetch('https://oauth2.googleapis.com/token',{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+    const response = await googleFetch('https://oauth2.googleapis.com/token',{
+      method:'POST',signal:AbortSignal.timeout(10000),
       body:new URLSearchParams({client_id,client_secret,redirect_uri,grant_type:'authorization_code',code:params.get('code'),code_verifier:t.verifier})
     });
     if (!response.ok) return go('/?login=failed');

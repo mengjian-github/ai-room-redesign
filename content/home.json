@@ -35,8 +35,8 @@
           "body": "The recolor keeps each surface's original shading and texture, so a lit corner still reads brighter and a textured wall still looks textured. You see a color as it would sit in the room's own light, not as a flat fill."
         },
         {
-          "title": "Not generative AI",
-          "body": "Local color editing cannot move furniture, repaint the ceiling on its own or invent objects, and it never claims to. Changing the whole room needs generative restyling, which is a separate paid feature: see [AI room restyling](/ai-room-restyling/)."
+          "title": "Wall color or a whole new room?",
+          "body": "Try a sage green wall behind your sofa. The sofa stays exactly where it is. Full-room generation isn’t available yet. [Compare wall recoloring with AI room restyling](/ai-room-restyling/)."
         }
       ]
     },

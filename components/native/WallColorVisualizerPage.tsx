@@ -9,7 +9,7 @@ import { Section, Closing } from "@/components/Layout";
 import { uiStringsFor } from "@/lib/ui-strings";
 import siteConfig from "@/lib/site-config.json";
 import type { NativeRouteProps } from "./registry";
-import { PageShell, Sections, FaqBlock, paras } from "./Site";
+import { PageShell, Sections, FaqBlock, LastUpdated, paras } from "./Site";
 import WallRecolor from "./WallRecolor";
 
 const SAMPLE_ROOM = "/images/sample-room.png";
@@ -47,6 +47,7 @@ export default function WallColorVisualizerPage({ content }: NativeRouteProps) {
           </Link>
         }
       />
+      <LastUpdated />
     </PageShell>
   );
 }

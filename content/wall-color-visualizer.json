@@ -89,6 +89,48 @@
       "id": "restyling-handoff",
       "title": "From recoloring to full AI restyling",
       "body": "This editor recolors walls and nothing else: the furniture, the layout, the lighting and every other surface in the photo stay exactly as they were. Once the wall color is right and you want to see the room re-planned around it, an [ai room redesign from a photo](/ai-room-restyling/) changes furniture, layout and decor instead — recolor first with this tool, then decide whether the rest of the room should change too."
+    },
+    {
+      "id": "five-step-answer",
+      "title": "How to change wall color in a photo: the five-step answer",
+      "body": "Upload the photo, tap the wall, brush the edges, try colors one by one, export — the whole answer runs locally in your browser, with nothing leaving your device.",
+      "items": [
+        { "title": "Load photo", "body": "Upload the room photo you want to change from your device." },
+        { "title": "Tap the wall", "body": "Tap the wall and the editor builds its mask." },
+        { "title": "Brush the edges", "body": "Fix the mask where the tap over- or under-reached." },
+        { "title": "Try colors", "body": "Try colors one by one on the same mask, with the before/after slider to compare." },
+        { "title": "Export", "body": "Export a watermark-free PNG — all local in the browser, no upload to a server." }
+      ]
+    },
+    {
+      "id": "which-walls",
+      "title": "Which walls recolor cleanly, and which fight back",
+      "body": "Evenly lit walls under flat paint mask in a single tap. Strong sunlight bands, shadowed corners and heavy texture split a wall into several regions — brush them into one mask before you pick colors. Very dark or blown-out walls have too little color left to replace, so the result reads flat.",
+      "items": [
+        { "title": "One tap", "body": "Even lighting and flat paint: the wall masks cleanly in one tap." },
+        { "title": "Brush it", "body": "Strong sunlight bands, shadowed corners and heavy texture split a wall into several regions — brush them into one mask." },
+        { "title": "It fights back", "body": "Very dark or blown-out walls have too little color to replace." }
+      ]
+    },
+    {
+      "id": "screen-color",
+      "title": "Is the color on your screen the color you'll paint?",
+      "body": "No — a screen can only rank candidates for you. Use the editor to shortlist the colors that work on this wall, then confirm the winner against a real sample patch: [buy the smallest sample pot and paint a patch on the actual wall](#from-preview-to-paint) before you commit.",
+      "items": []
+    },
+    {
+      "id": "quick-answers",
+      "title": "Quick answers to the questions people ask first",
+      "items": [
+        { "title": "Do I need an account?", "body": "No — nothing uploads. Your photo, your mask and your export stay in your browser." },
+        { "title": "Can I use a phone photo?", "body": "Yes — any current mobile browser runs this editor, and the upload and export work the same way." }
+      ]
+    },
+    {
+      "id": "try-your-photo",
+      "title": "Try it on your own photo now",
+      "body": "Scroll back up to the visualizer, upload the room, tap the wall, brush the edges and try colors on your own photo.",
+      "items": []
     }
   ],
   "faq": [

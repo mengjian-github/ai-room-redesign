@@ -24,7 +24,30 @@
     {
       "id": "scope",
       "title": "What changes, what doesn't",
-      "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable.",
+      "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable. What the mask reaches, and what it leaves alone, is laid out below.",
+      "table": {
+        "columns": ["Area", "What happens to it"],
+        "rows": [
+          {
+            "cells": [
+              "The wall inside your confirmed mask",
+              "Takes the new color, keeping the room's own shading and texture"
+            ]
+          },
+          {
+            "cells": [
+              "Sofa, trim, floor and anything outside the mask",
+              "Keeps its own color and exact position"
+            ]
+          },
+          {
+            "cells": [
+              "Lit corners and shadowed edges on the wall",
+              "Stays lit or shaded, so the wall never reads as a flat fill"
+            ]
+          }
+        ]
+      },
       "items": [
         {
           "title": "Only the mask you confirm",

@@ -108,7 +108,10 @@
       "body": "Evenly lit walls under flat paint mask in a single tap. Strong sunlight bands, shadowed corners and heavy texture split a wall into several regions — brush them into one mask before you pick colors. Very dark or blown-out walls have too little color left to replace, so the result reads flat.",
       "items": [
         { "title": "One tap", "body": "Even lighting and flat paint: the wall masks cleanly in one tap." },
-        { "title": "Brush it", "body": "Strong sunlight bands, shadowed corners and heavy texture split a wall into several regions — brush them into one mask." },
+        {
+          "title": "Brush it",
+          "body": "When two regions refuse to merge into one mask, brush the gap between them: the added pixels join the same mask, so the whole wall takes the next color in one pass."
+        },
         { "title": "It fights back", "body": "Very dark or blown-out walls have too little color to replace." }
       ]
     },

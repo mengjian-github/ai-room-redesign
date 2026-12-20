@@ -8,7 +8,17 @@
     {
       "id": "what-to-write",
       "title": "What to write",
-      "body": "Most messages fall into one of these. Whichever yours is, say what you were doing when it happened.",
+      "body": "Most messages fall into one of these. Whichever yours is, say what you were doing when it happened. The table shows each kind at a glance; the paragraphs after it give the details for every item.",
+      "table": {
+        "caption": "What to include for each kind of message",
+        "columns": ["Kind of message", "Say this in your message"],
+        "rows": [
+          { "cells": ["A result that looks wrong", "Say what you were doing when it happened, which wall you tapped, and which color you picked."] },
+          { "cells": ["A missing feature or a surface that selects badly", "Name the surface you were trying to select and what you expected it to do."] },
+          { "cells": ["Billing and plan questions", "Say which plan you are on and what you expected to see."] },
+          { "cells": ["Privacy and deletion requests", "Say what you want removed and the email you signed up with, if you signed up."] }
+        ]
+      },
       "items": [
         {
           "title": "A result that looks wrong",

@@ -17,6 +17,29 @@
       "body": "Choose one color from the paint palette and every wall area in your confirmed mask updates the moment you tap it. One photo pass carries one paint color. To try a different color on another wall, export the PNG, choose Change photo, load that PNG back in and tap the next wall. This is the wall paint visualizer step: real recoloring on the photo you took, one honest color at a time — not a suggestion of what it might look like."
     },
     {
+      "id": "four-steps",
+      "title": "How to change a wall color in a photo: four steps (load, tap the wall, pick a color, export)",
+      "body": "The editor above is the in-browser wall color changer: a photo wall color changer that changes the wall color of a photo on your device, with nothing to install and nothing to upload. Here is how to change wall color of photo in four short steps.",
+      "items": [
+        {
+          "title": "Load",
+          "body": "Open a room photo from your device (JPG, PNG or WebP, up to 20 MB), or start with the sample room. Your photo never leaves the browser."
+        },
+        {
+          "title": "Tap the wall",
+          "body": "One tap covers the connected area of similar color — the color mask — so you recolor walls in a photo without tracing edges by hand. Brush strokes add and erasing trims it back."
+        },
+        {
+          "title": "Pick a color",
+          "body": "Try paint swatches from the palette one after another, and flip between the before and after views with the compare slider to see each color in the room's own light."
+        },
+        {
+          "title": "Export",
+          "body": "Save an unwatermarked PNG straight from your browser — the local watermark-free export — ready to show the household or the paint shop."
+        }
+      ]
+    },
+    {
       "id": "real-light",
       "title": "The preview keeps your room's own light",
       "body": "The recoloring is confined to the mask you confirmed, and inside it the color replaces only the paint — the photo's own shadows, highlights and surface texture stay exactly where they are. A wall that catches afternoon sun still looks sunlit in the new color, and a dim corner stays dim. That is what keeps the before-and-after believable enough to make a decision with."
@@ -43,9 +66,29 @@
       "body": "Download your preview as a watermark-free PNG (photos load as JPG, PNG or WebP). Save the version you like, then take it two places: to the paint store to compare real chips against it, and to the family group chat so everyone agrees on the color before anyone climbs a ladder."
     },
     {
+      "id": "two-more-questions",
+      "title": "Two more questions people ask before recoloring",
+      "body": "Before you recolor, two questions come up almost every time: can I change just one wall, and how accurate is it? Here they are, answered the way the editor above behaves.",
+      "items": [
+        {
+          "title": "Can I change just one wall?",
+          "body": "Yes — tap only that wall to build the mask, leave the rest of the photo untouched, and export; an accent wall takes one pass. For an accent wall plus a second color, do a second pass on the exported PNG."
+        },
+        {
+          "title": "How accurate is the recolor?",
+          "body": "Treat the preview as a ranking rather than a swatch: screens differ, so use it to narrow to two or three colors, then confirm against a physical color card or sample patch on the wall itself."
+        }
+      ]
+    },
+    {
       "id": "from-preview-to-paint",
       "title": "From preview to paint store",
       "body": "Once you have chosen a color, buy the smallest sample pot of it and paint a real patch on the actual wall. Look at it in morning light and evening light. If the patch still looks right, you have your color — and you can scroll back to the visualizer to try the next room, or explore a broader redesign with [AI room restyling](/ai-room-restyling/). If your photo is not of this room and you just want to recolor one wall, [change wall color in a photo](/change-wall-color-in-photo/) walks through the same editor step by step."
+    },
+    {
+      "id": "restyling-handoff",
+      "title": "From recoloring to full AI restyling",
+      "body": "This editor recolors walls and nothing else: the furniture, the layout, the lighting and every other surface in the photo stay exactly as they were. Once the wall color is right and you want to see the room re-planned around it, an [ai room redesign from a photo](/ai-room-restyling/) changes furniture, layout and decor instead — recolor first with this tool, then decide whether the rest of the room should change too."
     }
   ],
   "faq": [

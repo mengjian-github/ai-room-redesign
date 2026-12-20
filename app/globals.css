@@ -192,6 +192,16 @@
   margin: 0 auto;
   padding: 20px 24px 0;
 }
+/* One short hint between a page title and its tool. */
+.rr-hint-after-title {
+  margin: 8px auto 0;
+  max-inline-size: 68ch;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
 .rr-eyebrow-only {
   position: absolute;
   inset-inline-start: var(--ss-gutter, 24px);

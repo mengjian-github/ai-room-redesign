@@ -20,6 +20,7 @@ export default function WallColorVisualizerPage({ content }: NativeRouteProps) {
   return (
     <PageShell>
       <h1 className="rr-home-title" id="top"><span id="top-title">{content.h1}</span></h1>
+      <p className="rr-hint-after-title">Tap a wall, try a paint palette, and export a watermark-free PNG — all in your browser.</p>
       <section
         id="tool"
         className="rr-tool-band"

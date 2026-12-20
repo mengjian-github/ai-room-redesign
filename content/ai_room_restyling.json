@@ -19,7 +19,7 @@
     {
       "id": "scope",
       "title": "What restyling does that the free editor does not",
-      "body": "The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device. It never invents furniture, because it recolors pixels rather than generating. Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space. When you only need a color and want to try it on your own photo before buying paint, the [paint color visualizer](/wall-color-visualizer/) hands the same editor to you directly. Try the [free editor](/) first when color alone answers the question."
+      "body": "The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device. It never invents furniture, because it recolors pixels rather than generating. Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space. When you only need a color and want to try it on your own photo before buying paint, the [paint color visualizer](/wall-color-visualizer/) hands the same editor to you directly. If you would rather be walked through it, [how to change wall color in a photo](/change-wall-color-in-photo/) sets out the same editor step by step. Try the [free editor](/) first when color alone answers the question."
     },
     {
       "id": "process",

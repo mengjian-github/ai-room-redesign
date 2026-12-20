@@ -278,6 +278,17 @@
       "navLabel": "Paint Visualizer",
       "lastModified": "2026-12-16",
       "canonical": "/wall-color-visualizer/"
+    },
+    {
+      "path": "/change-wall-color-in-photo/",
+      "contentKey": "change-wall-color-in-photo",
+      "role": "tool_variant",
+      "title": "Change Wall Color in Photo: Step-by-Step | Room Redesign AI",
+      "description": "Change the wall color in a photo step by step: tap the wall, refine the color mask, compare before and after, export a PNG — all on your device, no upload.",
+      "index": true,
+      "navLabel": "Change wall color",
+      "lastModified": "2026-12-20",
+      "canonical": "/change-wall-color-in-photo/"
     }
   ],
   "nav": [
@@ -294,8 +305,8 @@
       "href": "/ai-room-restyling/"
     },
     {
-      "label": "Paint Visualizer",
-      "href": "/wall-color-visualizer/"
+      "label": "Change wall color",
+      "href": "/change-wall-color-in-photo/"
     }
   ],
   "navGroups": [],
@@ -1315,6 +1326,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Change wall color",
+          "href": "/change-wall-color-in-photo/"
         }
       ]
     },

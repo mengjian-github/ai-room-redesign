@@ -1,0 +1,62 @@
+{
+  "title": "Change Wall Color in Photo: Step-by-Step | Room Redesign AI",
+  "description": "Change the wall color in a photo step by step: tap the wall, refine the color mask, compare before and after, export a PNG — all on your device, no upload.",
+  "h1": "Change Wall Color in a Photo, Step by Step",
+  "heroText": "Yes — you can change a wall's color in your own room photo right on this page. Load the photo, tap the wall you want, pick a color from the paint palette, and export the result as a PNG. Every step runs in your browser: your photo is processed on your device and is never uploaded. Below, the editor is already set up for wall recoloring — follow the steps and you will have a before-and-after you can compare and save.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "editor",
+      "title": "The editor, ready for wall recoloring",
+      "body": "The editor below is the same engine that powers the [wall color visualizer](/wall-color-visualizer/) and the home tool, preset here for changing wall color. Load your photo or open the built-in sample, tap a wall, refine the selection, apply a palette color and compare. Quick check: open the sample, tap a wall, apply any swatch — if the wall recolors, you are set."
+    },
+    {
+      "id": "select-and-refine",
+      "title": "Select the wall, then refine the mask",
+      "body": "Give the editor a JPG, PNG or WebP photo up to 20 MB from your device, or open the built-in sample first if you want to practice on something that is not your own home. One tap builds the color mask over the connected area of similar color — the wall region your tap landed on, not every wall in the room. From there, three tools take you the rest of the way: the brush adds any patch the tap missed, the erase trims back where the mask over-reached onto trim or ceiling, and undo removes any stroke you regret. Edges matter most around outlets, crown molding and window frames, so zoom in there and tidy the boundary before you commit. When the mask hugs exactly the paint you want to change, you are ready for color."
+    },
+    {
+      "id": "why-real",
+      "title": "Why the result looks real",
+      "body": "Only the color inside your confirmed mask changes. The wall keeps its original shadows, highlights and surface texture: a lit corner still reads brighter, a textured wall still looks textured, and the light falling across the room stays exactly as your camera captured it. That is because this is local color editing, not generative AI — nothing about your room is invented, redrawn or smoothed over. The paint swaps; the room does not."
+    },
+    {
+      "id": "recolor-and-compare",
+      "title": "Try colors and compare before and after",
+      "body": "Tap the paint palette swatches one after another — each tap recolors the wall inside the mask instantly, and switching colors costs nothing because your selection is kept. Flip between the before and after views with the slider to judge each candidate against the original photo, not against your memory of it. Several comparison rounds before a color settles are completely normal: most people try four or five swatches, slide back and forth between the top two, and only then decide. Take your time — the rounds are free, and the slider exists precisely so you never have to choose from a single glimpse."
+    },
+    {
+      "id": "export-and-troubleshoot",
+      "title": "Export your result, and fix the common slips",
+      "body": "When you are happy, save the result as an unwatermarked PNG straight from the browser to your device — no account, no watermark, no upload. Most slips have a one-click fix: if the tap grabbed too much, erase; if it missed a patch, brush; if a stroke went wrong, undo. And if a shadowed wall reads darker in the new color than you expected, that is correct, not a bug — the editor keeps the wall's own shading, so a dim wall stays dim in any paint. For the full privacy story behind local processing, see [privacy](/privacy/)."
+    },
+    {
+      "id": "boundary",
+      "title": "This changes wall color — not the whole room",
+      "body": "This page does one thing: it changes the wall color in the photo you already have. Nothing is generated — no new furniture, no moved layout, no restyled room. That honesty is the point: what you export is your actual room with different paint. If you want to see the same room re-imagined with a different style, layout or furnishings, that is a different job, and [AI room restyling](/ai-room-restyling/) covers it; restyling plans are on [pricing](/pricing/)."
+    },
+    {
+      "id": "start",
+      "title": "Change your wall color now",
+      "body": "The editor is waiting at the top of this page. Choose your photo, tap the wall, and try your first color — your changed wall color is a few taps away. When you want the whole room re-imagined instead of one wall repainted, [the wall color visualizer](/wall-color-visualizer/) is where that journey continues."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Which photo formats does the editor accept?",
+      "answer": "JPG, PNG and WebP, up to 20 MB per file. Exports always come out as a watermark-free PNG saved directly from the browser to your device."
+    },
+    {
+      "question": "Do I need an account to use it?",
+      "answer": "No. The editor is free to use without an account, a sign-up or a login — choose a photo and start tapping. Accounts only come into play elsewhere on the site, for paid restyling."
+    },
+    {
+      "question": "Is my photo uploaded anywhere?",
+      "answer": "No. All processing happens locally in your browser on your own device, and the photo is never uploaded — you can even disconnect from the network and the editor keeps working."
+    },
+    {
+      "question": "Can I change the color of several different walls?",
+      "answer": "One pass carries one color across the confirmed mask. For a second wall in a different color, export the first result as a PNG, load it back in via Change photo, and tap the next wall. Each pass shows exactly what one paint color does on one selection."
+    }
+  ]
+}

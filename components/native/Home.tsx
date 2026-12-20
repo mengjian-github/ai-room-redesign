@@ -7,6 +7,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import siteConfig from "@/lib/site-config.json";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, LastUpdated } from "./Site";
+import { MaskDiagram } from "./Diagrams";
 import WallRecolor, { SamplePaintPair } from "./WallRecolor";
 
 const SAMPLE_ROOM = "/images/sample-room.png";
@@ -36,7 +37,7 @@ export default function Home({ content }: NativeRouteProps) {
         </section>
       ) : null}
       {tool ? <SamplePaintPair src={SAMPLE_ROOM} /> : null}
-      <Sections sections={rest} />
+      <Sections sections={rest} visuals={{ scope: <MaskDiagram /> }} />
       <FaqBlock faq={content.faq} />
       <LastUpdated />
       {closing ? (

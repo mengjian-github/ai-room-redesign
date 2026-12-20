@@ -28,7 +28,7 @@
     {
       "id": "account-and-payments",
       "title": "Account and payments",
-      "body": "Free editing needs no account. When optional sign-in is available, you can use Google to sign in directly to Room Redesign AI. Google shares your unique ID, verified email and basic profile (name and picture). We store the ID to recognize you and your email for account notices and receipts, not the name or picture. Sign out to end your session on this device. To revoke access, remove the connection under Third-party connections in your Google Account. Revocation does not delete your site account. Card details never touch this site — the hosted checkout (Stripe) holds them."
+      "body": "Free editing needs no account. When optional sign-in is available, you can use Google to sign in directly to Room Redesign AI.\n\nGoogle shares your unique ID, verified email and basic profile (name and picture). We store the ID to recognize you and your email for account notices and receipts, not the name or picture.\n\nSign out to end your session on this device. To revoke access, remove the connection under Third-party connections in your Google Account. Revocation does not delete your site account.\n\nCard details never touch this site — the hosted checkout (Stripe) holds them."
     },
     {
       "id": "cookies",

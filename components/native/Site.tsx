@@ -17,12 +17,13 @@ export function paras(body: string): ReactNode[] {
 }
 
 /** The approved sections, in the content file's own order. */
-export function Sections({ sections }: { sections: PageSection[] }) {
+export function Sections({ sections, visuals }: { sections: PageSection[]; visuals?: Record<string, ReactNode> }) {
   return (
     <>
       {sections.map((section) => (
         <Section key={section.id} id={section.id === "policy" ? "policy-details" : section.id} title={section.title}>
           {paras(section.body)}
+          {visuals?.[section.id] ?? null}
           {section.steps?.length ? (
             <ol className="rr-steps">
               {section.steps.map((step, index) => (

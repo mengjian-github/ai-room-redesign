@@ -5,6 +5,7 @@ import { Section } from "@/components/Layout";
 import { siteConfig } from "@/lib/site-config";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, paras } from "./Site";
+import { WriteFlowDiagram } from "./Diagrams";
 import { ContactForm } from "./ContactForm";
 
 export default function ContactPage({ content }: NativeRouteProps) {
@@ -24,7 +25,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
           }}
         />
       </Section>
-      <Sections sections={content.sections} />
+      <Sections sections={content.sections} visuals={{ "what-to-write": <WriteFlowDiagram /> }} />
       <FaqBlock faq={content.faq} />
     </PageShell>
   );

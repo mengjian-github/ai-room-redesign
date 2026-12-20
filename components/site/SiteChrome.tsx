@@ -6,11 +6,39 @@
 import launch from "../../lib/site-config.json";
 import { VisitorMenu } from "./VisitorMenu";
 // and SiteFooter renders config.footerGroups.
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { SiteConfig } from "@/lib/site-config";
 
 type ChromeProps = { config: SiteConfig; currentPath?: string };
+
+// Bring the tool (#tool) into view and hand keyboard focus to its primary
+// input. The section may still be mounting, so one frame of retry is allowed.
+function focusAndScrollToTool() {
+  const tool = document.getElementById("tool");
+  if (!tool) {
+    requestAnimationFrame(() => {
+      const retry = document.getElementById("tool");
+      if (retry) focusAndScrollToToolIn(retry);
+    });
+    return;
+  }
+  focusAndScrollToToolIn(tool);
+}
+
+function focusAndScrollToToolIn(tool: HTMLElement) {
+  tool.scrollIntoView({ behavior: "smooth", block: "start" });
+  const target =
+    tool.querySelector<HTMLElement>('input[type="file"]') ??
+    tool.querySelector<HTMLElement>("button:not([disabled]), [tabindex=\"0\"]");
+  if (target) {
+    target.focus();
+  } else {
+    tool.tabIndex = -1;
+    tool.focus();
+  }
+}
 
 function isCurrent(href: string, current: string): boolean {
   if (href === "/") return current === "/" || current === "";
@@ -21,6 +49,25 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
   const pathname = usePathname();
   const current = currentPath ?? pathname ?? "";
   const editorHref = isCurrent("/wall-color-visualizer/", current) ? "#tool" : "/#tool";
+  // Both CTAs point at #tool from the home page (/) and the visualizer page:
+  // answer the click at once instead of waiting for Next.js Link navigation.
+  const samePageTool = current === "/" || current === "/wall-color-visualizer/";
+  const jumpToTool = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    window.history.replaceState(null, "", "#tool");
+    focusAndScrollToTool();
+  };
+  // Arriving at /#tool or /wall-color-visualizer/#tool (from another page or a
+  // refresh) scrolls to and focuses the uploader once #tool has mounted.
+  useEffect(() => {
+    if (window.location.hash !== "#tool") return;
+    focusAndScrollToTool();
+    const onHashChange = () => {
+      if (window.location.hash === "#tool") focusAndScrollToTool();
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
   return (
     <header className="rr-header">
       <div className="rr-header-inner">
@@ -45,7 +92,11 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
         </nav>
         <div className="rr-header-end">
           {!(launch as {freeFirstLaunch?: {deferred?: string[]}}).freeFirstLaunch?.deferred?.includes("google_sign_in") && <VisitorMenu />}
-          <Link href={editorHref} className="rr-cta-link">
+          <Link
+            href={editorHref}
+            className="rr-cta-link"
+            onClick={samePageTool ? jumpToTool : undefined}
+          >
             Open the editor
           </Link>
           <details className="rr-menu" onKeyDown={e => {
@@ -66,7 +117,11 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
                   {item.label}
                 </Link>
               ))}
-              <Link href={editorHref} className="rr-mobile-link rr-mobile-cta">
+              <Link
+                href={editorHref}
+                className="rr-mobile-link rr-mobile-cta"
+                onClick={samePageTool ? jumpToTool : undefined}
+              >
                 Open the editor
               </Link>
             </nav>

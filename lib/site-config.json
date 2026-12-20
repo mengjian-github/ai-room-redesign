@@ -278,6 +278,17 @@
       "navLabel": "Paint Visualizer",
       "lastModified": "2026-12-16",
       "canonical": "/wall-color-visualizer/"
+    },
+    {
+      "path": "/change-wall-color-in-photo/",
+      "contentKey": "change-wall-color-in-photo",
+      "role": "tool_variant",
+      "title": "Change Wall Color in a Photo: Step-by-Step Guide",
+      "description": "Change the wall color in a photo step by step: tap the wall, refine edges, try palette colors, compare before and after, and export a PNG locally.",
+      "index": true,
+      "navLabel": "Change Wall Color",
+      "lastModified": "2026-12-20",
+      "canonical": "/change-wall-color-in-photo/"
     }
   ],
   "nav": [
@@ -296,6 +307,10 @@
     {
       "label": "Paint Visualizer",
       "href": "/wall-color-visualizer/"
+    },
+    {
+      "label": "Change Wall Color",
+      "href": "/change-wall-color-in-photo/"
     }
   ],
   "navGroups": [],
@@ -1315,6 +1330,10 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        },
+        {
+          "label": "Change Wall Color",
+          "href": "/change-wall-color-in-photo/"
         }
       ]
     },

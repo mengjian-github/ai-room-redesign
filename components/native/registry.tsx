@@ -10,6 +10,7 @@ import ContactPage from "./ContactPage";
 import { LegalPage } from "./LegalPage";
 import PricingPage from "./PricingPage";
 import WallColorVisualizerPage from "./WallColorVisualizerPage";
+import ChangeWallColorInPhotoPage from "./ChangeWallColorInPhotoPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -32,5 +33,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/refunds/": LegalPage,
   "/terms/": LegalPage,
   "/wall-color-visualizer/": WallColorVisualizerPage,
+  "/change-wall-color-in-photo/": ChangeWallColorInPhotoPage,
 };
 

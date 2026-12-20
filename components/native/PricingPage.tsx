@@ -52,7 +52,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
             <p>Restyle and Studio yearly plans are billed in one payment each year.</p>
             <p>Switch between monthly and yearly at any time. Changes apply at the next renewal. Unused monthly restyles do not carry over.</p>
             <p className="rr-plan-terms">
-              Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. Buying the 24-Hour Pass starts its clock: all 30 restyles land in one account and expire 24 hours after checkout, so buy it only when you are ready to restyle.
+              Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. Buying the 24-Hour Pass starts its clock the moment you check out, and everything it grants lands in one account, so buy it only when you are ready to restyle.
             </p>
             <WeeklyResults />
           </div>

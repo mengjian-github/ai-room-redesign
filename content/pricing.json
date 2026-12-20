@@ -128,7 +128,7 @@
   "faq": [
     {
       "question": "Do unused restyles roll over?",
-      "answer": "No. Monthly and yearly subscriptions reset their allowance at each billing cycle, and unused restyles do not carry over. The 24-Hour Pass simply ends 24 hours after purchase."
+      "answer": "No. Monthly and yearly subscriptions reset their allowance at each billing cycle, and unused restyles do not carry over. The 24-Hour Pass never renews and simply ends when its window closes."
     },
     {
       "question": "How do I cancel?",
@@ -136,7 +136,7 @@
     },
     {
       "question": "Can I get a refund?",
-      "answer": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel: its 30 restyles stay usable for the full 24 hours, and a refund simply removes what you paid for. See the [refund policy](/refunds/)."
+      "answer": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel: its 30 restyles stay usable for the full pass window, and a refund simply removes what you paid for. See the [refund policy](/refunds/)."
     },
     {
       "question": "Who gets the $4 first month?",
@@ -206,7 +206,7 @@
             "name": "Do unused restyles roll over?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Monthly and yearly subscriptions reset their allowance at each billing cycle, and unused restyles do not carry over. The 24-Hour Pass simply ends 24 hours after purchase."
+              "text": "No. Monthly and yearly subscriptions reset their allowance at each billing cycle, and unused restyles do not carry over. The 24-Hour Pass never renews and simply ends when its window closes."
             }
           },
           {
@@ -222,7 +222,7 @@
             "name": "Can I get a refund?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel: its 30 restyles stay usable for the full 24 hours, and a refund simply removes what you paid for."
+              "text": "Refunds follow the refund and cancellation policy. The 24-Hour Pass is a one-time purchase and never renews, so there is nothing to cancel: its 30 restyles stay usable for the full pass window, and a refund simply removes what you paid for."
             }
           },
           {

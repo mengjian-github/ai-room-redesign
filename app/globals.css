@@ -571,6 +571,7 @@ main .rr-button { max-width: 100%; line-height: 1.25; padding-block: 12px; text-
 /* Pricing compares like periods in one row. */
 main article .rr-pricing-head { text-align: center; }
 main article .rr-pricing-head .ss-container { gap: 12px; }
+main article .rr-pricing-head .ss-flow > p { max-inline-size: none; }
 main article .rr-price-options > .ss-container { max-width: 1120px; gap: 0; }
 .rr-price-options > .ss-container > .ss-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .rr-price-options .ss-plan-periods { margin-inline: auto; }

@@ -136,10 +136,12 @@ async function handleResultsWeek(env) {
 // ---------- pay status (readiness probe only) ----------
 
 function handlePayStatus(env) {
-  return json({ keysBound: false, mode: "none", project: env.SHIPSITE_PROJECT_ID ?? "", products: {} });
+  return payStatus(env);
 }
 
 import { visitor } from './visitor.mjs';
+import { handleCheckout, handleWebhook, handlePlanRefresh, handlePayStatus as payStatus } from './payments.mjs';
+import { handleRelay } from './relay.mjs';
 
 // ---------- router ----------
 
@@ -158,6 +160,10 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/restyle") return withCors(await handleRestyle(request, env), cors);
     if (pathname === "/api/results/week" && request.method === "GET") return withCors(await handleResultsWeek(env), cors);
     if (pathname === "/api/pay/status" && request.method === "GET") return withCors(handlePayStatus(env), cors);
+    if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await handleCheckout(request, env), cors);
+    if (pathname === "/api/pay/webhook" && request.method === "POST") return withCors(await handleWebhook(request, env), cors);
+    if (pathname === "/api/pay/plan" && request.method === "POST") return withCors(await handlePlanRefresh(request, env), cors);
+    if (pathname === "/api/pay/relay" && request.method === "POST") return withCors(await handleRelay(request, env), cors);
     return json({ error: "not_found" }, 404, cors);
   } catch (err) {
     console.error("api_error", pathname, err?.message);

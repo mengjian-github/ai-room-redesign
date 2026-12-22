@@ -1,0 +1,50 @@
+{
+  "contract": "shipsite.backend-manifest.v1",
+  "backendMode": "WORKER_REQUIRED",
+  "authEnabled": false,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "kind": "handler",
+      "responseKeys": ["ok"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/pay/status",
+      "kind": "handler",
+      "responseKeys": ["keysBound", "mode", "project", "products"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/_site/events",
+      "kind": "handler",
+      "responseKeys": ["ok"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pay/checkout",
+      "kind": "handler",
+      "responseKeys": ["ok", "error"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pay/webhook",
+      "kind": "handler",
+      "responseKeys": ["ok", "error"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pay/relay",
+      "kind": "handler",
+      "responseKeys": ["ok", "error"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/pay/return",
+      "kind": "handler",
+      "responseKeys": ["ok"]
+    }
+  ],
+  "samples": {}
+}

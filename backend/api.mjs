@@ -133,13 +133,27 @@ async function handleResultsWeek(env) {
   return json({ ok: true, results: Number(row?.n ?? 0), window_days: 7 });
 }
 
-// ---------- pay status (readiness probe only) ----------
+// ---------- pay routes (the original payment item: status, checkout,
+// return, signed webhook and relay) ----------
 
-function handlePayStatus(env) {
-  return json({ keysBound: false, mode: "none", project: env.SHIPSITE_PROJECT_ID ?? "", products: {} });
-}
+import { payStatus, checkout, checkoutReturn, webhook as handleWebhook, relay } from './pay.mjs';
 
 import { visitor } from './visitor.mjs';
+
+// ---------- GET /api/_site/health ----------
+
+async function handleHealth(env) {
+  let db = "unavailable";
+  if (env.DB) {
+    try {
+      await env.DB.prepare("SELECT 1").first();
+      db = "ready";
+    } catch {
+      db = "error";
+    }
+  }
+  return json({ ok: true, db, project: env.SHIPSITE_PROJECT_ID ?? "" });
+}
 
 // ---------- router ----------
 
@@ -157,7 +171,12 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/_site/events" && request.method === "POST") return withCors(await handleEvent(request, env), cors);
     if (pathname === "/api/restyle") return withCors(await handleRestyle(request, env), cors);
     if (pathname === "/api/results/week" && request.method === "GET") return withCors(await handleResultsWeek(env), cors);
-    if (pathname === "/api/pay/status" && request.method === "GET") return withCors(handlePayStatus(env), cors);
+    if (pathname === "/api/pay/status" && request.method === "GET") return withCors(await payStatus(env), cors);
+    if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await checkout(request, env), cors);
+    if (pathname === "/api/pay/return" && request.method === "GET") return withCors(await checkoutReturn(request, env), cors);
+    if (pathname === "/api/pay/webhook" && request.method === "POST") return withCors(await handleWebhook(request, env), cors);
+    if (pathname === "/api/pay/relay" && request.method === "POST") return withCors(await relay(request, env), cors);
+    if ((pathname === "/api/_site/health" || pathname === "/api/health") && request.method === "GET") return withCors(await handleHealth(env), cors);
     return json({ error: "not_found" }, 404, cors);
   } catch (err) {
     console.error("api_error", pathname, err?.message);

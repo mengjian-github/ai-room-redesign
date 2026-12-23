@@ -28,14 +28,14 @@ export { handleRelay } from "./pay-relay.mjs";
 const RELAY_MAX_AGE_SECONDS = 300; // Stripe-style freshness window
 const SIGNATURE_TOLERANCE_SECONDS = 300; // for real events, same window
 
-/** Prices the approved pricing contract sells, USD, per period. */
+/** The approved pricing contract (.shipsite/plan/pricing.md tiers), USD. */
 export const TIERS = {
-  starter: { monthly: 6, annual: 60, currency: "usd" },
-  pro: { monthly: 15, annual: 150, currency: "usd" },
-  studio: { monthly: 29, annual: 290, currency: "usd" },
+  restyle: { mode: "subscription", monthly: 7.99, annual: 79, introMonthly: 4, currency: "usd" },
+  studio: { mode: "subscription", monthly: 19.99, annual: 199, currency: "usd" },
+  "day-pass": { mode: "payment", amount: 4.99, currency: "usd" },
 };
 
-const VALID_PERIODS = new Set(["month", "year"]);
+const VALID_PERIODS = new Set(["month", "year", "one_time"]);
 
 function envMode(env) {
   // Mode comes from the key the checkout charges with, never from which keys
@@ -223,7 +223,7 @@ async function fulfillOnce(env, { provider, mode, orderId, eventKind, grant }) {
         providerOrderId
       ),
   ]);
-  await txn;
+  await txn[0];
   return { granted: true, digest };
 }
 
@@ -386,14 +386,370 @@ async function revoke(env, order, reason) {
 }
 
 // ---------------------------------------------------------------------------
-// POST /api/pay/checkout — sales are closed (free-first launch)
+// POST /api/pay/checkout — a gated checkout behind the sales pause.
+// While release_authority.public_sales is false (offer-decisions.md
+// 2026-11-24) the gate on top refuses every purchase before anything else is
+// read. When the owner turns sales on, the approved catalog below is charged
+// through the payment provider, never any other path.
 // ---------------------------------------------------------------------------
 
-export async function handleCheckout(request, env) {
-  // Public sales are paused: no checkout session is created, nothing is
-  // charged. This is the only answer while release_authority.public_sales is
-  // false (offer-decisions.md 2026-11-24).
-  return json({ error: "sales_closed" }, 403);
+function readCookie(request, name) {
+  const header = request.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
+  }
+  return null;
+}
+
+/** Every order carries a durable purchaser: the signed-in user or a guest cookie. */
+async function purchaserFor(request, env, headers) {
+  const token = readCookie(request, "shipsite_session");
+  if (token && env.DB) {
+    try {
+      const row = await env.DB
+        .prepare("SELECT user_id FROM sessions WHERE token = ? AND expires_at > ?")
+        .bind(token, Math.floor(Date.now() / 1000))
+        .first();
+      if (row && row.user_id) return { userId: row.user_id };
+    } catch {
+      // fall through to the guest binding
+    }
+  }
+  const existing = readCookie(request, "shipsite_guest");
+  const guest = existing || `gst_${randomUUID()}`;
+  if (!existing) {
+    headers.append(
+      "Set-Cookie",
+      `shipsite_guest=${guest}; Path=/; Secure; SameSite=Lax; Max-Age=31536000; HttpOnly`
+    );
+  }
+  return { guestSessionId: guest };
+}
+
+function priceFor(tier, period) {
+  if (tier.mode === "payment") return Number.isFinite(tier.amount) ? tier.amount : null;
+  if (period === "year") return Number.isFinite(tier.annual) ? tier.annual : null;
+  return Number.isFinite(tier.monthly) ? tier.monthly : null;
+}
+
+export async function handleCheckout(request, env, deps = {}) {
+  // 1. Sales gate first: paused sales block new purchases outright.
+  const salesEnabled = deps.salesEnabled ?? env.PUBLIC_SALES_ENABLED === "1";
+  if (!salesEnabled) return json({ error: "sales_closed" }, 403);
+
+  // 2. Provider and keys: without them nothing can be charged.
+  const secretKey = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+  const provider = deps.provider || env._provider || defaultProvider(secretKey);
+  if (!provider || !secretKey) return json({ error: "keys_missing" }, 503);
+
+  // 3. Durable storage for the order.
+  const db = env.DB;
+  if (!db) return json({ error: "storage_missing" }, 503);
+
+  // 4. Validate the request against the approved catalog — never invent a plan.
+  let body = null;
+  try {
+    body = await request.json();
+  } catch {
+    body = null;
+  }
+  if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
+
+  const planId = String(body.plan || "").toLowerCase();
+  const tier = TIERS[planId];
+  if (!tier) return json({ error: "unknown_plan" }, 400);
+
+  const period = String(body.period || (tier.mode === "payment" ? "one_time" : "month"));
+  if (!VALID_PERIODS.has(period)) return json({ error: "wrong_interval" }, 400);
+  if (tier.mode === "payment" && period !== "one_time") return json({ error: "wrong_interval" }, 400);
+  if (tier.mode === "subscription" && period === "one_time") return json({ error: "wrong_interval" }, 400);
+
+  const amountUsd = priceFor(tier, period);
+  if (!(amountUsd > 0)) return json({ error: "missing_price" }, 400);
+
+  // 5. The site's own public address anchors the checkout return URLs.
+  const siteUrl = String(env.NEXT_PUBLIC_SITE_URL || env.SHIPSITE_SITE_URL || "").replace(/\/+$/, "");
+  if (!siteUrl) return json({ error: "site_url_missing" }, 503);
+
+  const projectId = env.SHIPSITE_PROJECT_ID || "";
+  const orderId = `ord_${randomUUID()}`;
+  const headers = new Headers({ "content-type": "application/json; charset=utf-8" });
+  const purchaser = await purchaserFor(request, env, headers);
+
+  // Intro pricing: first period only, subscription monthly tiers, and only
+  // when the approved catalog prices one below the regular monthly price.
+  const intro =
+    tier.mode === "subscription" &&
+    period === "month" &&
+    Number.isFinite(tier.introMonthly) &&
+    tier.introMonthly > 0 &&
+    tier.introMonthly < tier.monthly &&
+    Boolean(body.intro);
+
+  const sessionRequest = {
+    orderId,
+    planId,
+    mode: tier.mode,
+    period,
+    amountUsd,
+    currency: tier.currency,
+    intro,
+    introAmountUsd: intro ? tier.introMonthly : null,
+    projectId,
+    successUrl: `${siteUrl}/api/pay/return?order=${encodeURIComponent(orderId)}&session={CHECKOUT_SESSION_ID}`,
+    cancelUrl: `${siteUrl}/pricing?checkout=cancelled`,
+    metadata: {
+      shipsite_project_id: projectId,
+      shipsite_tier_id: planId,
+      order_id: orderId,
+    },
+  };
+
+  // 6. Ask the provider for a hosted session (payment mode for one-time
+  //    packs, subscription for recurring plans).
+  let session;
+  try {
+    session =
+      tier.mode === "payment"
+        ? await provider.createCheckoutSession(sessionRequest)
+        : await provider.createSubscription(sessionRequest);
+  } catch {
+    return json({ error: "provider_error" }, 502);
+  }
+  if (!session || !session.id || !session.url) return json({ error: "provider_error" }, 502);
+
+  // 7. Persist the pending order bound to the purchaser and project before
+  //    the visitor is redirected anywhere.
+  await db
+    .prepare(
+      `INSERT INTO orders_plans (id, provider, provider_order_id, order_id_digest, project_id, user_id, guest_session_id,
+         tier_id, period, amount_usd, currency, status, mode, created_at, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'),datetime('now'))
+       ON CONFLICT(provider, provider_order_id, mode) DO UPDATE SET
+         status = 'pending', user_id = excluded.user_id, guest_session_id = excluded.guest_session_id,
+         tier_id = excluded.tier_id, period = excluded.period, amount_usd = excluded.amount_usd,
+         currency = excluded.currency, updated_at = datetime('now')`
+    )
+    .bind(
+      randomUUID(),
+      provider.name || env.PAYMENT_PROVIDER || "stripe",
+      session.id,
+      orderDigest(session.id),
+      projectId,
+      purchaser.userId || null,
+      purchaser.guestSessionId || null,
+      planId,
+      period,
+      amountUsd,
+      tier.currency,
+      "pending",
+      tier.mode
+    )
+    .run();
+
+  headers.set("cache-control", "no-store");
+  return new Response(JSON.stringify({ url: session.url, order_id: orderId }), {
+    status: 200,
+    headers,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/pay/return — the buyer comes back from the hosted checkout.
+// A redirect alone proves nothing: the exact original session is retrieved
+// server-side, its bindings are matched against the durable order, and
+// fulfillment goes through the same idempotent grant the signed webhook uses.
+// ---------------------------------------------------------------------------
+
+export async function handleReturn(request, env, deps = {}) {
+  const secretKey = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+  const provider = deps.provider || env._provider || defaultProvider(secretKey);
+  if (!provider || !secretKey) return json({ error: "keys_missing" }, 503);
+  const db = env.DB;
+  if (!db) return json({ error: "storage_missing" }, 503);
+
+  const url = new URL(request.url);
+  const sessionId = url.searchParams.get("session") || "";
+  const orderIdParam = url.searchParams.get("order") || "";
+  if (!sessionId) return json({ error: "missing_session" }, 400);
+
+  let session;
+  try {
+    session = await provider.retrieveCheckoutSession(sessionId);
+  } catch {
+    session = null;
+  }
+  if (!session || !session.id) return json({ error: "session_not_found" }, 404);
+
+  const projectId = env.SHIPSITE_PROJECT_ID || "";
+  const meta = session.metadata && typeof session.metadata === "object" ? session.metadata : {};
+  // Reject anything that does not carry this project's own metadata stamp.
+  if (meta.shipsite_project_id !== projectId) return json({ error: "project_mismatch" }, 403);
+  if (orderIdParam && meta.order_id && meta.order_id !== orderIdParam) {
+    return json({ error: "order_mismatch" }, 403);
+  }
+
+  const providerName = provider.name || env.PAYMENT_PROVIDER || "stripe";
+  const order = await resolveOrder(env, providerName, session.id);
+  if (!order) return json({ error: "order_not_found" }, 404);
+  if (order.project_id !== projectId) return json({ error: "project_mismatch" }, 403);
+  if (meta.shipsite_tier_id && meta.shipsite_tier_id !== order.tier_id) {
+    return json({ error: "order_mismatch" }, 403);
+  }
+
+  const paid = session.payment_status === "paid" || session.status === "complete";
+  if (!paid) {
+    // Unsettled: nothing is granted; the buyer is sent back to pricing.
+    return new Response(null, {
+      status: 303,
+      headers: { location: `${String(env.NEXT_PUBLIC_SITE_URL || env.SHIPSITE_SITE_URL || "").replace(/\/+$/, "")}/pricing?checkout=pending` },
+    });
+  }
+
+  if (!(order.amount_usd > 0) || !order.currency) return json({ error: "order_mismatch" }, 403);
+
+  // Same atomic idempotent grant as the webhook: fulfilled once across the
+  // direct and relay paths, replay-safe by (provider, order, mode).
+  await fulfillOnce(env, {
+    provider: providerName,
+    mode: envMode(env),
+    orderId: order.provider_order_id,
+    eventKind: "return_fulfillment",
+    grant: {
+      userId: order.user_id,
+      guestSessionId: order.guest_session_id,
+      tierId: order.tier_id,
+      period: order.period,
+      amountUsd: order.amount_usd,
+      currency: order.currency,
+      periodEnd: null,
+    },
+  });
+
+  const site = String(env.NEXT_PUBLIC_SITE_URL || env.SHIPSITE_SITE_URL || "").replace(/\/+$/, "");
+  return new Response(null, { status: 303, headers: { location: `${site}/pricing?checkout=success` } });
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/pay/portal — the subscriber management portal for active buyers.
+// ---------------------------------------------------------------------------
+
+export async function handlePortal(request, env, deps = {}) {
+  const db = env.DB;
+  const token = readCookie(request, "shipsite_session");
+  if (!token || !db) return json({ error: "unauthorized" }, 401);
+  let user;
+  try {
+    user = await db
+      .prepare("SELECT user_id FROM sessions WHERE token = ? AND expires_at > ?")
+      .bind(token, Math.floor(Date.now() / 1000))
+      .first();
+  } catch {
+    return json({ error: "unauthorized" }, 401);
+  }
+  if (!user || !user.user_id) return json({ error: "unauthorized" }, 401);
+
+  const secretKey = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+  const provider = deps.provider || env._provider || defaultProvider(secretKey);
+  if (!provider || !secretKey) return json({ error: "keys_missing" }, 503);
+
+  const site = String(env.NEXT_PUBLIC_SITE_URL || env.SHIPSITE_SITE_URL || "").replace(/\/+$/, "");
+  let session;
+  try {
+    session = await provider.createPortalSession({
+      userId: user.user_id,
+      returnUrl: `${site}/pricing`,
+      projectId: env.SHIPSITE_PROJECT_ID || "",
+    });
+  } catch {
+    session = null;
+  }
+  if (!session || !session.url) return json({ error: "portal_unavailable" }, 503);
+  return json({ url: session.url });
+}
+
+// ---------------------------------------------------------------------------
+// The real payment provider (Stripe) — used only when no provider is injected.
+// ---------------------------------------------------------------------------
+
+function defaultProvider(secretKey) {
+  if (!secretKey) return null;
+  const post = async (path, params) => {
+    const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams(params).toString(),
+    });
+    return res.json();
+  };
+  const lineItems = (r) => {
+    const item = {
+      "line_items[0][quantity]": "1",
+      "line_items[0][price_data][currency]": r.currency,
+      "line_items[0][price_data][unit_amount]": String(Math.round(r.amountUsd * 100)),
+      "line_items[0][price_data][product_data][name]": r.planId,
+    };
+    if (r.mode === "subscription") {
+      item["line_items[0][price_data][recurring][interval]"] = r.period === "year" ? "year" : "month";
+    }
+    return item;
+  };
+  const metaParams = (r) => {
+    const out = {
+      "metadata[shipsite_project_id]": r.metadata.shipsite_project_id,
+      "metadata[shipsite_tier_id]": r.metadata.shipsite_tier_id,
+      "metadata[order_id]": r.metadata.order_id,
+      "client_reference_id": r.orderId,
+    };
+    if (r.mode === "subscription") {
+      out["subscription_data[metadata][shipsite_project_id]"] = r.metadata.shipsite_project_id;
+      out["subscription_data[metadata][shipsite_tier_id]"] = r.metadata.shipsite_tier_id;
+      out["subscription_data[metadata][order_id]"] = r.metadata.order_id;
+    } else {
+      out["payment_intent_data[metadata][shipsite_project_id]"] = r.metadata.shipsite_project_id;
+      out["payment_intent_data[metadata][shipsite_tier_id]"] = r.metadata.shipsite_tier_id;
+      out["payment_intent_data[metadata][order_id]"] = r.metadata.order_id;
+    }
+    return out;
+  };
+  return {
+    name: "stripe",
+    async createCheckoutSession(r) {
+      return post("/checkout/sessions", {
+        mode: "payment",
+        success_url: r.successUrl,
+        cancel_url: r.cancelUrl,
+        ...lineItems(r),
+        ...metaParams(r),
+      });
+    },
+    async createSubscription(r) {
+      return post("/checkout/sessions", {
+        mode: "subscription",
+        success_url: r.successUrl,
+        cancel_url: r.cancelUrl,
+        ...lineItems(r),
+        ...metaParams(r),
+      });
+    },
+    async retrieveCheckoutSession(id) {
+      const res = await fetch(
+        `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}`,
+        { headers: { Authorization: `Bearer ${secretKey}` } }
+      );
+      return res.json();
+    },
+    async createPortalSession({ returnUrl }) {
+      // A billing portal session needs the provider customer id, which only
+      // exists once a real subscription does; without one there is no portal.
+      return null;
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -420,12 +776,14 @@ export async function handlePlan(request, env, session) {
 export function handlePayStatus(env) {
   const mode = envMode(env);
   const bound = Boolean(env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY);
+  const tierIds = Object.keys(TIERS).filter((id) => id !== "free");
   return json({
     keysBound: bound,
     mode,
     project: env.SHIPSITE_PROJECT_ID || "",
-    products: [],
+    // The tier ids the checkout session charges with (the approved catalog).
+    products: tierIds,
     ready: bound && mode !== "setup",
-    publicSales: false,
+    publicSales: env.PUBLIC_SALES_ENABLED === "1",
   });
 }

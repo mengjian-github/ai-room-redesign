@@ -2,7 +2,7 @@
 //
 // Free-first launch: public sales stay closed (site-config freeFirstLaunch,
 // publicSalesAllowed=false). This module implements the *interfaces* the
-// owner's2026-12-21 instruction asks for — a signed relay probe endpoint,
+// owner's 2026-12-21 instruction asks for — a signed relay probe endpoint,
 // signed Stripe webhooks with full entitlement verification, an idempotent
 // fulfill-once path and an offline checkout harness — without starting any
 // hosted checkout, creating products or charging anybody.
@@ -16,16 +16,17 @@
 
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 
+// Re-export the relay handler so the router has one import for the whole
+// payment surface; it lives in its own module because it reads the raw body
+// for signature verification (never through readJson).
+export { handleRelay } from "./pay-relay.mjs";
+
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
 
-const RELAY_PROBE_TYPE = "shipsite.relay.probe";
 const RELAY_MAX_AGE_SECONDS = 300; // Stripe-style freshness window
 const SIGNATURE_TOLERANCE_SECONDS = 300; // for real events, same window
-
-const KNOWN_RELAY_PROJECT = "prj_4f5313d1-014";
-const KNOWN_RELAY_HOST = "ai-room-redesign.com";
 
 /** Prices the approved pricing contract sells, USD, per period. */
 export const TIERS = {
@@ -43,10 +44,6 @@ function envMode(env) {
   if (/^(sk|rk)_live_/.test(key)) return "live";
   if (/^(sk|rk)_test_/.test(key)) return "test";
   return "setup";
-}
-
-function relaySecret(env) {
-  return env.OWNER_RELAY_SECRET || "";
 }
 
 // ---------------------------------------------------------------------------
@@ -139,50 +136,6 @@ export function verifySignedTimestamp(rawBody, header, secret, nowSeconds, toler
 export async function readRawBody(request) {
   const buf = await request.arrayBuffer();
   return Buffer.from(buf).toString("utf8");
-}
-
-// ---------------------------------------------------------------------------
-// POST /api/pay/relay — signed probe
-// ---------------------------------------------------------------------------
-// After the signature and freshness check pass, a payload of
-//   {"type":"shipsite.relay.probe","project":…,"host":…}
-// is the only signed probe accepted without a transaction id or data. Both
-// fields are compared against *configured* values (this project's id and this
-// site's hostname), never against values inferred from the payload. A match
-// answers 204 with X-Shipsite-Relay-Host; either mismatch answers 403. A probe
-// never reads or writes orders or any other business data.
-
-export async function handleRelay(request, env) {
-  const secret = relaySecret(env);
-  if (!secret) return status(403); // fail closed without the secret
-
-  const rawBody = await readRawBody(request);
-  const now = Math.floor(Date.now() / 1000);
-  const check = verifySignedTimestamp(rawBody, request.headers.get("stripe-signature"), secret, now, RELAY_MAX_AGE_SECONDS);
-  if (!check.ok) return status(400); // wrong signature / stale / malformed
-
-  let payload;
-  try {
-    payload = JSON.parse(rawBody);
-  } catch {
-    return status(400);
-  }
-  if (!payload || typeof payload !== "object") return status(400);
-
-  if (payload.type !== RELAY_PROBE_TYPE) {
-    // Real events take the webhook path with full verification.
-    return status(404);
-  }
-
-  // Compare both fields against the configured project and hostname — never
-  // against values inferred from the probe, never with a scheme carried in.
-  const configuredProject = env.SHIPSITE_PROJECT_ID || "";
-  const configuredHost = hostnameOf(env.SHIPSITE_SITE_URL) || KNOWN_RELAY_HOST;
-  const projectOk = safeEqual(payload.project, configuredProject) && safeEqual(configuredProject, KNOWN_RELAY_PROJECT);
-  const hostOk = safeEqual(payload.host, configuredHost) && safeEqual(configuredHost, KNOWN_RELAY_HOST);
-  if (!projectOk || !hostOk) return status(403);
-
-  return status(204, { "x-shipsite-relay-host": KNOWN_RELAY_HOST });
 }
 
 // ---------------------------------------------------------------------------

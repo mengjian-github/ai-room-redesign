@@ -135,7 +135,10 @@ async function handleResultsWeek(env) {
 
 // ---------- pay (relay, checkout, plan, session, status) ----------
 
-import { handleRelay, handleWebhook, handleCheckout, handlePlan, handlePayStatus } from "./pay.mjs";
+import { handleWebhook, handleCheckout, handlePlan, handlePayStatus } from "./pay.mjs";
+// The relay handler reads the raw body for signature verification, so it lives
+// in its own module and is routed directly (never through readJson).
+import { handleRelay } from "./pay-relay.mjs";
 import { visitor } from './visitor.mjs';
 
 // ---------- router ----------

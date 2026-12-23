@@ -1,0 +1,71 @@
+{
+  "title": "Room Redesign AI Examples: Local Wall Recoloring in Photos",
+  "description": "Three local wall recoloring examples — living room, bedroom and accent wall — showing the original wall tone, the target palette and the light and shadow texture each recolor preserves.",
+  "h1": "Room Redesign AI examples: local wall recoloring",
+  "heroText": "Three worked examples of what this site's editor actually does: local wall recoloring inside a mask you confirm, in your browser, on your own photo. Each example names the original wall tone, the target palette, and the light and shadow texture the recolor keeps. Nothing is generated or invented — only the paint color changes. Open the free editor to try it on your own photo.",
+  "ctas": [
+    {
+      "label": "Open the free editor",
+      "href": "/#tool",
+      "primary": true
+    },
+    {
+      "label": "Try the paint visualizer",
+      "href": "/wall-color-visualizer/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "living-room-example",
+      "title": "Example 1 — Living room: warm beige to soft sage",
+      "body": "Local wall recoloring. Original wall tone: warm beige. Target palette: soft sage green. Light and shadow texture preserved: window light still falls brighter on the left of the wall, the corner still reads darker, and the wall's fine texture stays exactly as photographed.",
+      "items": [
+        {
+          "title": "Local wall recoloring",
+          "body": "A mask you confirm covers the connected wall area; brush and eraser refine it, and only pixels inside it recolor."
+        }
+      ]
+    },
+    {
+      "id": "bedroom-example",
+      "title": "Example 2 — Bedroom: cool gray to dusty blue",
+      "body": "Local wall recoloring. Original wall tone: cool gray. Target palette: dusty blue. Light and shadow texture preserved: the soft gradient from the bedside lamp still falls across the wall, and the headboard's shadow stays where it is.",
+      "items": [
+        {
+          "title": "Local wall recoloring",
+          "body": "Processing runs entirely in the browser; the photo is never uploaded and the export is a watermark-free PNG."
+        }
+      ]
+    },
+    {
+      "id": "accent-wall-example",
+      "title": "Example 3 — Accent wall: flat white to deep terracotta",
+      "body": "Local wall recoloring. Original wall tone: flat white. Target palette: deep terracotta. Light and shadow texture preserved: the ceiling line shadow and the darker corner keep their original contrast, so the accent wall still sits inside the room's real light.",
+      "items": [
+        {
+          "title": "Local wall recoloring",
+          "body": "Furniture, layout and light are untouched: the edit replaces paint color inside the mask, never the photograph."
+        }
+      ]
+    },
+    {
+      "id": "try-these-examples",
+      "title": "Try these examples on your own photo",
+      "body": "The [free editor](/#tool) runs on this site's home page: load a photo, tap the wall, refine the mask and try palette colors. For a session built for trying many colors at once, the [wall color visualizer](/wall-color-visualizer/) opens the same local recoloring. The step-by-step [change wall color in a photo guide](/change-wall-color-in-photo/) walks through selection, refinement and export."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does this page show generative whole-room AI redesign?",
+      "answer": "No. These examples are local wall recoloring: a color change inside a confirmed mask on your own photo. Furniture, layout and lighting are never changed or invented."
+    },
+    {
+      "question": "Is my photo uploaded?",
+      "answer": "No. All processing happens locally in your browser, so the photo stays on your device. The export is a watermark-free PNG and needs no account."
+    },
+    {
+      "question": "Can I change a wall color the examples do not cover?",
+      "answer": "Yes. The editor works on any wall in your own photo: tap to select, refine the mask, pick any palette color and compare before and after."
+    }
+  ]
+}

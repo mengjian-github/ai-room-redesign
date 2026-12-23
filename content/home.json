@@ -22,14 +22,9 @@
       "body": "This is the [change wall color in a photo](/wall-color-visualizer/) editor: give it a room photo from your device — JPG, PNG or WebP, up to 20 MB — or open the built-in sample first. You mark the surface, try palette colors one after another, and export a clean PNG. Nothing leaves your device at any step."
     },
     {
-      "id": "try-more-colors",
-      "title": "Want to compare shades before you settle?",
-      "body": "The [change wall color in photo](/wall-color-visualizer/) visualizer reopens the same editor set up for trying many colors on one mask."
-    },
-    {
       "id": "scope",
       "title": "What changes, what doesn't",
-      "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable. What the mask reaches, and what it leaves alone, is laid out below.",
+      "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable. What the mask reaches, and what it leaves alone, is laid out below. For the full five-step walkthrough — select, refine, compare, export — see [how to change wall color in a photo](/wall-color-visualizer/).",
       "table": {
         "columns": ["Area", "What happens to it"],
         "rows": [
@@ -65,33 +60,6 @@
         {
           "title": "Wall color or a whole new room?",
           "body": "Try a sage green wall behind your sofa. The sofa stays exactly where it is. Full-room generation isn’t available yet. [Compare wall recoloring with AI room restyling](/ai-room-restyling/)."
-        }
-      ]
-    },
-    {
-      "id": "how-it-works",
-      "title": "How a recolor works",
-      "body": "Five short steps, all on your device. Most walls take under a minute. For the full walkthrough see [how to change wall color in a photo](/wall-color-visualizer/).",
-      "steps": [
-        {
-          "title": "Choose a room photo",
-          "body": "Pick a photo from your device, or open the sample room to practice on before you use your own."
-        },
-        {
-          "title": "Tap the wall",
-          "body": "One tap selects the connected area of similar color — the color mask — without tracing edges by hand."
-        },
-        {
-          "title": "Refine the edges",
-          "body": "Brush in what the tap missed, erase what it over-reached, and undo any stroke. Edge refinement stays manual, so you decide exactly where the new color stops."
-        },
-        {
-          "title": "Compare colors",
-          "body": "Try swatches from the paint palette one after another and flip between the before and after views with the slider."
-        },
-        {
-          "title": "Export a PNG",
-          "body": "Save an unwatermarked PNG straight from your browser, ready to show the household or the paint shop."
         }
       ]
     },

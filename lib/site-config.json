@@ -289,6 +289,20 @@
       "navLabel": "Change Wall Color",
       "lastModified": "2026-12-20",
       "canonical": "/change-wall-color-in-photo/"
+    },
+    {
+      "path": "/room-redesign-ai-examples/",
+      "contentKey": "room-redesign-ai-examples",
+      "title": "Room Redesign AI Examples: Local Wall Recoloring in Photos",
+      "description": "Three local wall recoloring examples — living room, bedroom and accent wall — showing the original wall tone, the target palette and the light and shadow texture each recolor preserves.",
+      "index": true,
+      "navLabel": "Examples",
+      "lastModified": "2026-12-21",
+      "canonical": "/room-redesign-ai-examples/",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true
     }
   ],
   "nav": [
@@ -1334,6 +1348,10 @@
         {
           "label": "Change Wall Color",
           "href": "/change-wall-color-in-photo/"
+        },
+        {
+          "label": "Examples",
+          "href": "/room-redesign-ai-examples/"
         }
       ]
     },

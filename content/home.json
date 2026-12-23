@@ -22,6 +22,11 @@
       "body": "This is the [change wall color in a photo](/wall-color-visualizer/) editor: give it a room photo from your device — JPG, PNG or WebP, up to 20 MB — or open the built-in sample first. You mark the surface, try palette colors one after another, and export a clean PNG. Nothing leaves your device at any step."
     },
     {
+      "id": "try-more-colors",
+      "title": "Want to compare shades before you settle?",
+      "body": "The [change wall color in photo](/wall-color-visualizer/) visualizer reopens the same editor set up for trying many colors on one mask."
+    },
+    {
       "id": "scope",
       "title": "What changes, what doesn't",
       "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable. What the mask reaches, and what it leaves alone, is laid out below.",

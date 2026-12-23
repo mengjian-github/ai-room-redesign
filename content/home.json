@@ -64,6 +64,33 @@
       ]
     },
     {
+      "id": "how-it-works",
+      "title": "How a recolor works",
+      "body": "Five short steps, all on your device. Most walls take under a minute.",
+      "steps": [
+        {
+          "title": "Choose a room photo",
+          "body": "Pick a photo from your device, or open the sample room to practice on before you use your own."
+        },
+        {
+          "title": "Tap the wall",
+          "body": "One tap selects the connected area of similar color — the color mask — without tracing edges by hand."
+        },
+        {
+          "title": "Refine the edges",
+          "body": "Brush in what the tap missed, erase what it over-reached, and undo any stroke. Edge refinement stays manual, so you decide exactly where the new color stops."
+        },
+        {
+          "title": "Compare colors",
+          "body": "Try swatches from the paint palette one after another and flip between the before and after views with the slider."
+        },
+        {
+          "title": "Export a PNG",
+          "body": "Save an unwatermarked PNG straight from your browser, ready to show the household or the paint shop."
+        }
+      ]
+    },
+    {
       "id": "limits",
       "title": "Honest limits",
       "body": "Every editor has edges. These are this tool's color limitations, stated plainly.",

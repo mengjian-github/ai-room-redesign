@@ -22,6 +22,13 @@
 const RELAY_MAX_SKEW_SECONDS = 300;
 
 function json(body, status, headers = {}) {
+  // 204 must carry no body or content-type; every other answer is JSON.
+  if (status === 204) {
+    return new Response(null, {
+      status,
+      headers: { "Cache-Control": "no-store", ...headers },
+    });
+  }
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
@@ -57,13 +64,16 @@ function timingSafeEqualHex(a, b) {
   return diff === 0;
 }
 
-/** Hostname of a URL, or "" when it does not parse to a host. */
+/** Hostname of a URL or bare host, or "" when neither parses to a host. */
 function hostnameOf(value) {
   if (typeof value !== "string" || value.length === 0 || value.length > 512) return "";
   try {
     return new URL(value).hostname.toLowerCase();
   } catch {
-    return "";
+    // A bare host (`ai-room-redesign.com`) is not a URL: accept it as-is,
+    // trimmed and lower-cased, never with a scheme or path attached.
+    const bare = value.trim().toLowerCase();
+    return /^[a-z0-9.-]+(:\d{1,5})?$/.test(bare) ? bare.replace(/:\d+$/, "") : "";
   }
 }
 

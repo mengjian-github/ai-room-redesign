@@ -65,9 +65,8 @@ await check("valid probe → 204 + X-Shipsite-Relay-Host", async () => {
   const res = await handleRelay(post(RAW_BODY, { "stripe-signature": sign(SECRET, now(), RAW_BODY) }), env({ DB: strictDb() }));
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("x-shipsite-relay-host"), HOST);
-  assert.equal(res.headers.get("content-type"), "application/json; charset=utf-8");
-  const payload = await res.json();
-  assert.equal(payload.host, HOST);
+  // 204 carries no body by HTTP spec; the answer is the status + host header.
+  assert.equal(res.headers.get("content-type"), null);
 });
 
 await check("wrong host → 403 (no data touched)", async () => {

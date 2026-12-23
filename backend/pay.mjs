@@ -61,7 +61,7 @@ function json(body, status = 200, headers = {}) {
 }
 
 function status(code, headers = {}) {
-  return new Response(null, { status, headers });
+  return new Response(null, { status: Number(code), headers });
 }
 
 function safeEqual(a, b) {

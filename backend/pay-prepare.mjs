@@ -16,10 +16,22 @@
 
 import { readFileSync } from "node:fs";
 
-const CATALOG = new URL("../.shipsite/plan/offline-checkout.json", import.meta.url);
+// Resolved once, defensively. The deployed Worker's module URL is not a usable
+// base for this relative path, and a URL that cannot be resolved has to mean
+// "no catalog" rather than a module that fails to load: an import-time throw
+// here takes every /api route down with it, because this module is imported by
+// the payment surface that backend/api.mjs pulls in for every request.
+const CATALOG = (() => {
+  try {
+    return new URL("../.shipsite/plan/offline-checkout.json", import.meta.url);
+  } catch {
+    return null;
+  }
+})();
 
 /** The approved tiers, amounts and periods; [] when the plan ships no catalog. */
 export function catalogFor(env) {
+  if (!CATALOG) return [];
   let file;
   try {
     file = readFileSync(CATALOG, "utf8");

@@ -161,7 +161,9 @@
     // The visit's first page, arriving from another host: the entrance.
     if (firstView && navigated && referrerHost && referrerHost !== win.location.hostname) {
       props.entrance = true;
-      props.referrer = referrerHost; // the host only, never the address
+      // Never a raw URL or host: the first-party allowlist keeps the source
+      // word, so a referrer host and every utm tag travel only as an
+      // aggregate value — not as an address, not as free text.
       try {
         var query = new URLSearchParams(win.location.search);
         var utm = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];

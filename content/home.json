@@ -74,7 +74,7 @@
         },
         {
           "title": "Tap the wall",
-          "body": "One tap selects the connected area of similar color — the color mask — without tracing edges by hand."
+          "body": "Tap a middle spot away from the ceiling line. The tap builds the color mask over the connected area of similar color — the whole patch that shares the paint you want to change — so you start from a near-complete selection instead of an empty canvas."
         },
         {
           "title": "Refine the edges",

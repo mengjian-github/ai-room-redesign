@@ -151,19 +151,132 @@ async function handleResultsWeek(env) {
   return json({ ok: true, results: Number(row?.n ?? 0), window_days: 7 });
 }
 
-// ---------- pay (relay, checkout, plan, session, status) ----------
+// ---------- auth (session row written by the platform's auth module) ----------
+
+const SESSION_COOKIE = "shipsite_session";
+
+function readCookie(request, name) {
+  const header = request.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
+  }
+  return null;
+}
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * GET /api/auth/me — the session row the platform's auth module writes:
+ * token_hash is the SHA-256 hex of the shipsite_session cookie token, and the
+ * row carries no name or picture, so those come from the hint cookie's payload.
+ */
+async function handleAuthMe(request, env) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const token = readCookie(request, SESSION_COOKIE);
+  const { DB } = env;
+  let row = null;
+  if (token && DB) {
+    try {
+      const hash = await sha256Hex(token);
+      const nowIso = new Date().toISOString();
+      row = await DB.prepare(
+        "SELECT * FROM shipsite_sessions WHERE token_hash = ? AND expires_at > ? LIMIT 1"
+      )
+        .bind(hash, nowIso)
+        .first();
+    } catch (err) {
+      console.error("auth_me_error", err?.message);
+      return json({ error: "storage_unavailable" }, 503);
+    }
+  }
+  if (!row) return json({ signedIn: false }, 401);
+
+  // The hint cookie (a base64url payload) carries name and picture; it is
+  // optional and never a credential.
+  let name = "";
+  let picture = "";
+  const hint = readCookie(request, "shipsite_session_hint");
+  if (hint) {
+    try {
+      const pad = "=".repeat((4 - (hint.length % 4)) % 4);
+      const payload = JSON.parse(Buffer.from(hint.replace(/-/g, "+").replace(/_/g, "/") + pad, "base64").toString("utf8"));
+      if (payload && typeof payload === "object") {
+        name = typeof payload.name === "string" ? payload.name : "";
+        picture = typeof payload.picture === "string" ? payload.picture : "";
+      }
+    } catch {
+      // a malformed hint never breaks sign-in state
+    }
+  }
+
+  const plan = typeof row.plan_id === "string" && row.plan_id ? row.plan_id : "free";
+  let subscription = false;
+  if (env.DB && row.user_sub) {
+    try {
+      const sub = await env.DB.prepare(
+        "SELECT 1 FROM user_entitlements WHERE project_id = ? AND user_id = ? AND status = 'active' LIMIT 1"
+      )
+        .bind(env.SHIPSITE_PROJECT_ID || "", row.user_sub)
+        .first();
+      subscription = Boolean(sub);
+    } catch {
+      subscription = false;
+    }
+  }
+  const email = typeof row.user_email === "string" ? row.user_email : "";
+  return json({
+    signedIn: true,
+    user: { email, name, picture },
+    plan,
+    subscription,
+  });
+}
+
+/**
+ * POST/GET /api/auth/logout — revoke the row, clear both cookies, and answer
+ * 303 to / for a browser navigation, JSON for a fetch.
+ */
+async function handleAuthLogout(request, env) {
+  if (request.method !== "POST" && request.method !== "GET") {
+    return json({ error: "method_not_allowed" }, 405);
+  }
+  const token = readCookie(request, SESSION_COOKIE);
+  const { DB } = env;
+  if (token && DB) {
+    try {
+      const hash = await sha256Hex(token);
+      await DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(hash).run();
+    } catch (err) {
+      console.error("auth_logout_error", err?.message);
+    }
+  }
+  const accept = request.headers.get("accept") || "";
+  const isFetch = /application\/json/.test(accept) || request.headers.get("x-requested-with") === "XMLHttpRequest";
+  const cleared = [
+    `${SESSION_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Lax`,
+    `shipsite_session_hint=; Path=/; Max-Age=0; Secure; SameSite=Lax`,
+  ];
+  if (isFetch) return json({ signedIn: false }, 200, { "Set-Cookie": cleared });
+  return new Response(null, { status: 303, headers: { Location: "/", "Set-Cookie": cleared } });
+}
+
+// ---------- pay (checkout, plan, status; relay/webhook fulfillment) ----------
 
 import { handleWebhook, handleCheckout, handlePlan, handlePayStatus } from "./pay.mjs";
-// The relay handler reads the raw body for signature verification, so it lives
-// in its own module and is routed directly (never through readJson).
-import { handleRelay } from "./pay-relay.mjs";
-import { visitor } from './visitor.mjs';
 
 // ---------- router ----------
 
 export async function handleApi(request, env, ctx) {
   const { pathname } = new URL(request.url);
-  if (pathname.startsWith('/api/auth/')) return visitor(request, env);
+  if (pathname === "/api/auth/me" && request.method === "GET") return handleAuthMe(request, env);
+    if (pathname === "/api/auth/logout" && (request.method === "POST" || request.method === "GET"))
+      return handleAuthLogout(request, env);
+    if (pathname.startsWith('/api/auth/')) return visitor(request, env);
   const cors = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -176,7 +289,9 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/restyle") return withCors(await handleRestyle(request, env), cors);
     if (pathname === "/api/results/week" && request.method === "GET") return withCors(await handleResultsWeek(env), cors);
     if (pathname === "/api/pay/status" && request.method === "GET") return withCors(handlePayStatus(env), cors);
-    if (pathname === "/api/pay/relay" && request.method === "POST") return withCors(await handleRelay(request, env), cors);
+    // /api/pay/relay is mounted in worker.mjs by the platform's relay before
+    // handleApi runs; the site's own webhook verifies STRIPE_WEBHOOK_SECRET and
+    // then shares fulfillment with the relay through fulfillStripeEvent.
     if (pathname === "/api/pay/webhook" && request.method === "POST") return withCors(await handleWebhook(request, env), cors);
     if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await handleCheckout(request, env), cors);
     if (pathname === "/api/pay/plan" && request.method === "POST") return withCors(await handlePlan(request, env), cors);

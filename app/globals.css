@@ -545,6 +545,10 @@ main .rr-steps > li {
 }
 main .rr-list > li > strong { color: var(--ink); font-weight: 650; }
 main :is(.rr-list,.rr-steps) li > strong { display: block; margin-bottom: 3px; color: var(--ink); font-weight: 650; }
+/* A body split into short paragraphs keeps its lines apart inside the card:
+   the same rhythm the section's own gap gives a stack of paragraphs. */
+main .rr-list > li p { margin: 0; }
+main .rr-list > li p + p { margin-top: 8px; }
 main .ss-faq details { border-bottom: 1px solid var(--line); }
 main .ss-faq summary { padding-block: 14px; }
 main .ss-faq details + details { margin-top: 0; }

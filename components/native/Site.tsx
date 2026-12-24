@@ -36,7 +36,7 @@ export function Sections({ sections, visuals }: { sections: PageSection[]; visua
               {section.items.map((item) => (
                 <li key={item.title}>
                   <strong>{inline(item.title)}</strong>
-                  {item.body ? <span> {inline(item.body)}</span> : null}
+                  {item.body ? paras(item.body) : null}
                 </li>
               ))}
             </ul>

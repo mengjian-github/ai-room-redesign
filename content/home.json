@@ -97,23 +97,23 @@
       "items": [
         {
           "title": "Uneven lighting and heavy texture",
-          "body": "Strong sunlight, shadowed corners or rough texture can split one wall into several color regions. Brush those regions into the same mask and the wall recolors as one."
+          "body": "Strong sunlight, shadowed corners or rough texture can split one wall into several color regions.\n\nBrush those regions into the same mask and the wall recolors as one."
         },
         {
           "title": "Very dark or blown-out photos",
-          "body": "If a surface is nearly black or pure white, there is little color information to replace. Shoot in even light for the cleanest mask."
+          "body": "If a surface is nearly black or pure white, there is little color information to replace.\n\nShoot in even light for the cleanest mask."
         },
         {
           "title": "No gloss or sheen preview",
-          "body": "The preview shows color, not finish. Two paints of the same color but different sheen look identical here, so check the finish label when you buy."
+          "body": "The preview shows color, not finish.\n\nTwo paints of the same color but different sheen look identical here, so check the finish label when you buy."
         },
         {
           "title": "One mask per color",
-          "body": "A mask covers surfaces of one color. A room with differently colored walls gets a separate pass per wall, all in the same session."
+          "body": "A mask covers surfaces of one color.\n\nA room with differently colored walls gets a separate pass per wall, all in the same session."
         },
         {
           "title": "A modern browser helps",
-          "body": "Recoloring runs in current desktop and mobile browsers; on older hardware a very large photo may take a moment to load."
+          "body": "Recoloring runs in current desktop and mobile browsers.\n\nOn older hardware a very large photo may take a moment to load."
         }
       ]
     }

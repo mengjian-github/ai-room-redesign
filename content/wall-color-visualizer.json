@@ -47,7 +47,7 @@
     {
       "id": "compare-schemes",
       "title": "Compare wall colors on the same photo",
-      "body": "Tap a swatch to try another color on the same selection. Use the Before and After slider to compare the new color with the original photo.",
+      "body": "Tap a swatch to try another color on the same selection. Use the Before and After slider to compare the new color with the original photo. Want to see how others did it? [Real wall-recolor examples](/room-redesign-ai-examples/) show finished recolors on real room photos.",
       "items": [
         {
           "title": "Same photo, many candidates",
@@ -88,7 +88,7 @@
     {
       "id": "restyling-handoff",
       "title": "From recoloring to full AI restyling",
-      "body": "This editor recolors walls and nothing else: the furniture, the layout, the lighting and every other surface in the photo stay exactly as they were. Once the wall color is right and you want to see the room re-planned around it, an [ai room redesign from a photo](/ai-room-restyling/) changes furniture, layout and decor instead — recolor first with this tool, then decide whether the rest of the room should change too."
+      "body": "This editor recolors walls and nothing else: the furniture, the layout, the lighting and every other surface in the photo stay exactly as they were. Once the wall color is right and you want to see the room re-planned around it, [compare free wall recoloring with whole-room AI restyling](/ai-room-restyling/) — that service will change furniture, layout and decor instead, but full-room generation is not yet available, so recolor first with this tool and decide later whether the rest of the room should change too."
     },
     {
       "id": "five-step-answer",

@@ -1,161 +1,173 @@
-// Room Redesign AI — POST /api/pay/relay
+// POST /api/pay/relay — the platform's signed event relay.
 //
-// The relay is a signed side-channel: a trusted host posts an event it has
-// already seen, and the Worker decides whether to acknowledge it. A probe is
-// the one message that carries no transaction at all: it only says "can this
-// host reach this project", and it is answered before any transaction
-// validation, without ever reading or writing business data.
+// The request is verified exactly like a Stripe webhook, except the signing
+// secret is OWNER_RELAY_SECRET: OWNER_RELAY_SECRET is a Worker secret (never a
+// wrangler var), the Stripe-Signature header must carry a fresh timestamp and
+// the v1 signature must equal a constant-time HMAC-SHA256 over
+// "<timestamp>.<raw UTF-8 body>". Without the secret the route fails closed —
+// nothing is accepted, nothing is read from the body, no data is touched.
 //
-// Verification order is fixed and fail-closed:
-//   1. OWNER_RELAY_SECRET must be configured — without it nothing is trusted.
-//   2. Stripe-Signature must be present and well formed.
-//   3. The timestamp must be fresh (±300 s) and the HMAC-SHA256 over
-//      `t + "." + rawBody` must match, compared in constant time.
-// Only then is the body parsed, and only then can a probe be answered.
+// Two kinds of request reach this route:
+//   1. The probe `shipsite.relay.probe`. It carries no transaction id and no
+//      data, it is checked before any transaction validation, and it answers
+//      204 with X-Shipsite-Relay-Host when its project and host match this
+//      site's configured project id and hostname; either mismatch answers 403.
+//      It never reads or writes business data.
+//   2. A real provider event. It is refused here without an event id and is
+//      otherwise handed to the site's own webhook path, which keeps every live
+//      event and entitlement check: live mode, project stamp, durable order,
+//      purchaser, plan, currency and amount, idempotent fulfillment.
 //
-// Every answer is a JSON Response with an encoded body, including the probe's
-// 204: the accepted probe carries data to return — the hostname this project
-// is configured for.
-//
-// The probe's 204 carries the configured hostname back as its encoded body.
+// The configured project comes from SHIPSITE_PROJECT_ID and the configured
+// hostname from NEXT_PUBLIC_SITE_URL — never from the probe's own values.
 
-const RELAY_MAX_SKEW_SECONDS = 300;
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { handleWebhook } from "./pay.mjs";
 
-function json(body, status, headers = {}) {
-  // 204 must carry no body or content-type; every other answer is JSON.
-  if (status === 204) {
-    return new Response(null, {
-      status,
-      headers: { "Cache-Control": "no-store", ...headers },
-    });
-  }
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
-  });
+const PROBE_TYPE = "shipsite.relay.probe";
+
+/** The configured hostname (no scheme): NEXT_PUBLIC_SITE_URL, else this site's host. */
+export function relayHostname(env) {
+  const explicit = String(env.SHIPSITE_RELAY_HOST || "").trim().toLowerCase();
+  if (explicit) return explicit;
+  const site = String(env.NEXT_PUBLIC_SITE_URL || env.SHIPSITE_SITE_URL || "").trim();
+  const host = String(site || "")
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
+    .replace(/\/.*$/, "")
+    .split("@")
+    .pop()
+    .split(":")[0]
+    .toLowerCase();
+  return host || "";
 }
 
-/** Parse `t=<seconds>,v1=<hex>` out of a Stripe-Signature header. */
-function parseSignature(header) {
-  if (typeof header !== "string" || header.length > 4096) return null;
-  let timestamp = null;
+/** Constant-time string compare: equal length and equal bytes. */
+function safeEqual(a, b) {
+  const left = Buffer.from(String(a), "utf8");
+  const right = Buffer.from(String(b), "utf8");
+  if (left.length === 0 || left.length !== right.length) return false;
+  try {
+    return timingSafeEqual(left, right);
+  } catch {
+    return false;
+  }
+}
+
+/** Fresh timestamp inside the 5-minute window, exactly as Stripe's own verification. */
+function freshTimestamp(value) {
+  const ts = Number(value);
+  if (!Number.isFinite(ts) || String(ts).split(".")[0] !== String(value).trim()) return false;
+  const now = Math.floor(Date.now() / 1000);
+  return Math.abs(now - ts) <= 300;
+}
+
+/**
+ * Verify Stripe-Signature over the raw body with OWNER_RELAY_SECRET.
+ * Returns { ok: true } or { ok: false, status, error }. Fails closed: with no
+ * secret configured every request is refused before its body is parsed.
+ */
+export function verifyRelaySignature(secret, header, rawBody) {
+  if (!secret || typeof secret !== "string" || secret.length === 0) {
+    return { ok: false, status: 503, error: "relay_secret_missing" };
+  }
+  const raw = typeof rawBody === "string" ? rawBody : null;
+  if (raw === null) return { ok: false, status: 400, error: "missing_body" };
+
+  const parts = String(header || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  let timestamp = "";
   const signatures = [];
-  for (const part of header.split(",")) {
+  for (const part of parts) {
     const eq = part.indexOf("=");
     if (eq < 0) continue;
     const key = part.slice(0, eq).trim();
     const value = part.slice(eq + 1).trim();
-    if (key === "t") {
-      if (!/^\d{1,12}$/.test(value)) return null;
-      timestamp = Number(value);
-    } else if (key === "v1" && /^[0-9a-f]{64}$/.test(value)) {
-      signatures.push(value);
-    }
+    if (key === "t") timestamp = value;
+    else if (key === "v1" && value) signatures.push(value.toLowerCase());
   }
-  if (timestamp === null || signatures.length === 0) return null;
-  return { timestamp, signatures };
+  if (!timestamp || signatures.length === 0) {
+    return { ok: false, status: 400, error: "bad_signature_header" };
+  }
+  // Freshness first: an old timestamp never reaches the HMAC.
+  if (!freshTimestamp(timestamp)) return { ok: false, status: 400, error: "timestamp_out_of_range" };
+
+  const expected = createHmacSha256Hex(secret, `${timestamp}.${raw}`);
+  let matched = false;
+  for (const candidate of signatures) {
+    if (!/^[0-9a-f]{64}$/.test(candidate)) continue;
+    if (safeEqual(candidate, expected)) matched = true;
+  }
+  if (!matched) return { ok: false, status: 400, error: "signature_mismatch" };
+  return { ok: true };
 }
 
-/** Constant-time string comparison of two hex digests. */
-function timingSafeEqualHex(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+function createHmacSha256Hex(secret, payload) {
+  return createHmac("sha256", secret).update(payload, "utf8").digest("hex");
 }
 
-/** Hostname of a URL or bare host, or "" when neither parses to a host. */
-function hostnameOf(value) {
-  if (typeof value !== "string" || value.length === 0 || value.length > 512) return "";
-  try {
-    return new URL(value).hostname.toLowerCase();
-  } catch {
-    // A bare host (`ai-room-redesign.com`) is not a URL: accept it as-is,
-    // trimmed and lower-cased, never with a scheme or path attached.
-    const bare = value.trim().toLowerCase();
-    return /^[a-z0-9.-]+(:\d{1,5})?$/.test(bare) ? bare.replace(/:\d+$/, "") : "";
-  }
-}
+// ---------------------------------------------------------------------------
 
-/**
- * Answer POST /api/pay/relay.
- *
- * `env` supplies OWNER_RELAY_SECRET (the shared signing secret),
- * SHIPSITE_PROJECT_ID (this project's id) and RELAY_HOST / SHIPSITE_HOSTNAME
- * (this site's hostname). Every comparison is against those configured
- * values — never against anything the probe claims about itself.
- */
-export async function handleRelay(request, env) {
-  if (request.method !== "POST") {
-    return json({ ok: false, error: "method_not_allowed" }, 405, { Allow: "POST" });
-  }
+export async function handleRelay(request, env, deps = {}) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const secret = typeof env?.OWNER_RELAY_SECRET === "string" ? env.OWNER_RELAY_SECRET : "";
-  if (!secret) return json({ ok: false, error: "relay_secret_missing" }, 401);
+  // 1. Fail closed before anything else: no secret, no relay.
+  const secret = String(env.OWNER_RELAY_SECRET || "");
+  if (!secret) return json({ error: "relay_secret_missing" }, 503);
 
+  // 2. Read the raw body as UTF-8 text — the bytes that were signed.
   const rawBody = await request.text();
-  if (rawBody.length === 0) return json({ ok: false, error: "empty_body" }, 400);
+  if (!rawBody) return json({ error: "missing_body" }, 400);
 
-  const parsed = parseSignature(request.headers.get("Stripe-Signature"));
-  if (!parsed) return json({ ok: false, error: "bad_signature" }, 400);
+  // 3. Freshness and signature, constant-time, over the raw body.
+  const header = request.headers.get("stripe-signature") || "";
+  const verified = verifyRelaySignature(secret, header, rawBody);
+  if (!verified.ok) return json({ error: verified.error }, verified.status);
 
-  const { timestamp, signatures } = parsed;
-  const nowSeconds = Math.floor(Date.now() / 1000);
-  if (!Number.isFinite(timestamp) || Math.abs(nowSeconds - timestamp) > RELAY_MAX_SKEW_SECONDS) {
-    return json({ ok: false, error: "stale_timestamp" }, 400);
-  }
-
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
-  );
-  // Signed over `t + "." + raw UTF-8 body` exactly as it arrived — the raw
-  // body bytes, never a re-serialized copy.
-  const signed = `${timestamp}.${rawBody}`;
-  const digest = await crypto.subtle.sign("HMAC", key, encoder.encode(signed));
-  const expected = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  const valid = signatures.some((candidate) => timingSafeEqualHex(expected, candidate));
-  if (!valid) return json({ ok: false, error: "bad_signature" }, 401);
-
-  let event;
+  // 4. Parse only after the signature matched.
+  let event = null;
   try {
     event = JSON.parse(rawBody);
   } catch {
-    return json({ ok: false, error: "bad_json" }, 400);
+    return json({ error: "invalid_payload" }, 400);
   }
-  if (!event || typeof event !== "object" || Array.isArray(event)) {
-    return json({ ok: false, error: "bad_json" }, 400);
+  if (!event || typeof event !== "object") return json({ error: "invalid_payload" }, 400);
+
+  // 5. The probe: checked before any transaction validation, never touching
+  //    business data. Its own project/host values are compared against the
+  //    configured ones — never inferred from the probe.
+  if (event.type === PROBE_TYPE) {
+    const configuredProject = String(env.SHIPSITE_PROJECT_ID || "").trim();
+    const configuredHost = relayHostname(env);
+    const probeProject = typeof event.project === "string" ? event.project.trim() : "";
+    const probeHost =
+      typeof event.host === "string"
+        ? event.host.trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/\/.*$/, "")
+        : "";
+    if (!configuredProject || !configuredHost) return json({ error: "relay_not_configured" }, 403);
+    if (!safeEqual(probeProject, configuredProject)) return json({ error: "project_mismatch" }, 403);
+    if (!safeEqual(probeHost, configuredHost)) return json({ error: "host_mismatch" }, 403);
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "x-shipsite-relay-host": configuredHost,
+        "cache-control": "no-store",
+      },
+    });
   }
 
-  // The only message accepted without a transaction id or data: the probe.
-  // It is handled before transaction validation and touches no table.
-  if (event.type === "shipsite.relay.probe") {
-    const project = typeof env.SHIPSITE_PROJECT_ID === "string" ? env.SHIPSITE_PROJECT_ID.trim() : "";
-    // The configured hostname may be a bare host (`ai-room-redesign.com`)
-    // or a full site URL; accept either, always reduced to a hostname.
-    const configuredHost = env.SHIPSITE_SITE_URL ?? env.RELAY_HOST ?? env.SHIPSITE_HOSTNAME ?? "";
-    const host =
-      hostnameOf(configuredHost) ||
-      (typeof configuredHost === "string" && configuredHost.trim().length > 0
-        ? configuredHost.trim().toLowerCase()
-        : "");
-    if (!project || !host) return json({ ok: false, error: "relay_not_configured" }, 403);
-    if (event.project !== project) return json({ ok: false, error: "project_mismatch" }, 403);
-    if (hostnameOf(event.host) !== host) return json({ ok: false, error: "host_mismatch" }, 403);
-    // 204 with the configured hostname back, as a JSON Response with an
-    // encoded body: {"ok":true,"host":"<configured hostname>"}.
-    return json({ ok: true, host }, 204, { "X-Shipsite-Relay-Host": host });
-  }
+  // 6. A real event: refuse it here when it carries no event id, then run it
+  //    through the site's own webhook handler so every live check applies.
+  const eventId = event.id;
+  if (typeof eventId !== "string" || !eventId) return json({ error: "missing_event_id" }, 400);
 
-  // Every other event is a real event: it must carry an id, and the full
-  // live checks (mode, project, order, purchaser, plan, currency, amount)
-  // run against it. There is no data here yet, so it is refused rather than
-  // granted on the strength of a signature alone.
-  if (typeof event.id !== "string" || event.id.length === 0) {
-    return json({ ok: false, error: "missing_event_id" }, 400);
-  }
-  // Real events without an id are refused (400); a well-formed event that
-  // this relay does not fulfil is a JSON 501, so every path answers with an
-  // encoded body.
-  return json({ ok: false, error: "event_unhandled" }, 501);
+  return handleWebhook(request, env, { ...deps, rawBody });
+}
+
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
 }

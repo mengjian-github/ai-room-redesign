@@ -31,7 +31,7 @@
         },
         {
           "title": "Pick a color",
-          "body": "Try paint swatches from the palette one after another, and flip between the before and after views with the compare slider to see each color in the room's own light."
+          "body": "Tap one of the six swatches in the palette: Warm White, Sage Green, Deep Teal, Terracotta, Dusty Blue or Charcoal."
         },
         {
           "title": "Export",
@@ -121,7 +121,7 @@
     {
       "id": "screen-color",
       "title": "Is the color on your screen the color you'll paint?",
-      "body": "No — a screen can only rank candidates for you. Use the editor to shortlist the colors that work on this wall, then [confirm the winner against a real sample patch](#from-preview-to-paint) before you commit.",
+      "body": "No — a screen can only rank candidates for you. [From preview to paint store](#from-preview-to-paint) covers the step that comes next.",
       "items": []
     },
     {

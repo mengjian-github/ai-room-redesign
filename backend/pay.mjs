@@ -468,7 +468,11 @@ function verifyLiveEventBinding(env, obj, order) {
 }
 
 export async function handleWebhook(request, env) {
-  const secret = env.SIGNATURE_WEBHOOK_SECRET || env.PAYMENT_SECRET_KEY || "";
+  // The webhook signing secret: Stripe's standard name (STRIPE_WEBHOOK_SECRET,
+  // set by the platform as a Worker secret), with the historical alias first
+  // so an existing deployment keeps its configured secret.
+  const secret =
+    env.STRIPE_WEBHOOK_SECRET || env.SIGNATURE_WEBHOOK_SECRET || env.PAYMENT_SECRET_KEY || "";
   const rawBody = await readRawBody(request);
   const now = Math.floor(Date.now() / 1000);
   const check = verifySignedTimestamp(rawBody, request.headers.get("stripe-signature"), secret, now);

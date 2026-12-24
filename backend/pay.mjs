@@ -8,18 +8,13 @@
 // hosted checkout, creating products or charging anybody.
 //
 // Paths handled (POST unless noted):
-//   POST /api/pay/relay    — signed relay probe (OWNER_RELAY_SECRET)
-//   POST /api/pay/webhook  — Stripe-signed events, full verification
+//   POST /api/pay/webhook  — Stripe-signed events, full verification; shares
+//                            fulfillment with the relay via fulfillStripeEvent
 //   POST /api/pay/checkout — sales closed (no checkout control is rendered)
 //   POST /api/pay/plan     — bounded authenticated plan refresh
 //   GET  /api/pay/status   — readiness probe (keysBound/mode/project/products)
 
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
-
-// Re-export the relay handler so the router has one import for the whole
-// payment surface; it lives in its own module because it reads the raw body
-// for signature verification (never through readJson).
-export { handleRelay } from "./pay-relay.mjs";
 
 // The real payment provider (Stripe) — used only when no provider is injected.
 // Imports belong at the top of an ESM module.
@@ -231,40 +226,107 @@ async function fulfillOnce(env, { provider, mode, orderId, eventKind, grant }) {
   return { granted: true, digest };
 }
 
-/** Verify a live event carries everything entitlement depends on. */
-function verifyLiveEventBinding(env, obj, order) {
-  const failures = [];
-  if (!obj.id) failures.push("missing_id");
-  if (!order) failures.push("no_durable_order");
-  if (order) {
-    if (order.project_id !== (env.SHIPSITE_PROJECT_ID || "")) failures.push("project_mismatch");
-    if (!order.user_id && !order.guest_session_id) failures.push("no_purchaser");
-    if (!order.tier_id) failures.push("no_plan");
-    if (!order.currency) failures.push("no_currency");
-    if (!(order.amount_usd > 0)) failures.push("no_amount");
+// ---------------------------------------------------------------------------
+// fulfillStripeEvent — the single fulfillment path shared by the signed
+// webhook (POST /api/pay/webhook, verified here with STRIPE_WEBHOOK_SECRET)
+// and the signed relay (POST /api/pay/relay, verified by handleShipsiteRelay).
+// The event arriving at this function is ALREADY VERIFIED: it carries no
+// Stripe-Signature or OWNER_RELAY_SECRET check of its own. Dedupe is by
+// Stripe event id (shipsite_stripe_events) and by order/business effect
+// (fulfillOnce / revoke), so the same event delivered on both channels grants
+// once. Returns { received: true } only after the DB writes commit; throws on
+// failure so neither caller can acknowledge an unapplied event.
+// ---------------------------------------------------------------------------
+
+let stripeEventsTableReady = null;
+/**
+ * shipsite_stripe_events comes from migration 0003. Creating it here as well
+ * means a Worker whose migration has not run still dedupes instead of
+ * silently treating every event as new (the failure this table exists to
+ * prevent: the same order granted twice).
+ */
+async function ensureStripeEventsTable(db) {
+  if (!stripeEventsTableReady) {
+    stripeEventsTableReady = db
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS shipsite_stripe_events (
+           event_id TEXT PRIMARY KEY,
+           provider TEXT NOT NULL DEFAULT 'stripe',
+           event_type TEXT NOT NULL,
+           livemode INTEGER NOT NULL DEFAULT 0,
+           project_id TEXT,
+           order_id TEXT,
+           result TEXT,
+           created_at TEXT NOT NULL
+         )`
+      )
+      .run()
+      .catch((err) => {
+        console.error("stripe_events_table_error", err?.message);
+      });
   }
-  return failures;
+  await stripeEventsTableReady;
 }
 
-export async function handleWebhook(request, env) {
-  const secret = env.SIGNATURE_WEBHOOK_SECRET || env.PAYMENT_SECRET_KEY || "";
-  const provider = env.PAYMENT_PROVIDER || "stripe";
-  const rawBody = await readRawBody(request);
-  const now = Math.floor(Date.now() / 1000);
-  const check = verifySignedTimestamp(rawBody, request.headers.get("stripe-signature"), secret, now);
-  if (!check.ok) return status(400);
-
-  let event;
+async function recordStripeEvent(env, { eventId, eventType, livemode, orderId, result }) {
+  const db = env.DB;
+  if (!db) return;
+  if (!eventId) return;
   try {
-    event = JSON.parse(rawBody);
-  } catch {
-    return status(400);
+    await ensureStripeEventsTable(db);
+    await db
+      .prepare(
+        `INSERT INTO shipsite_stripe_events (event_id, provider, event_type, livemode, project_id, order_id, result, created_at)
+         VALUES (?,?,?,?,?,?,?,datetime('now'))
+         ON CONFLICT(event_id) DO UPDATE SET result = excluded.result`
+      )
+      .bind(
+        String(eventId),
+        "stripe",
+        String(eventType || ""),
+        livemode ? 1 : 0,
+        env.SHIPSITE_PROJECT_ID || "",
+        orderId || null,
+        result || null
+      )
+      .run();
+  } catch (err) {
+    console.error("stripe_event_log_error", err?.message);
   }
-  if (!event || typeof event !== "object" || !event.type) return status(400);
+}
 
+async function seenStripeEvent(env, eventId) {
+  const db = env.DB;
+  if (!db || !eventId) return false;
+  try {
+    await ensureStripeEventsTable(db);
+    const row = await db
+      .prepare("SELECT 1 AS seen FROM shipsite_stripe_events WHERE event_id = ? LIMIT 1")
+      .bind(String(eventId))
+      .first();
+    return Boolean(row);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Fulfill one ALREADY VERIFIED Stripe event. Shared by the webhook and the
+ * relay; never checks a signature itself.
+ */
+export async function fulfillStripeEvent(event, env) {
+  if (!event || typeof event !== "object" || !event.type) return { received: false, reason: "malformed_event" };
+  const eventId = typeof event.id === "string" && event.id ? event.id : null;
+  // Same Stripe event id on either channel: acknowledge without side effects.
+  if (eventId && (await seenStripeEvent(env, eventId))) return { received: true, duplicate: true };
+
+  const provider = env.PAYMENT_PROVIDER || "stripe";
   const mode = envMode(env);
   const data = firstDataObject(event.data);
-  if (!data) return status(400);
+  if (!data) {
+    await recordStripeEvent(env, { eventId, eventType: event.type, livemode: mode === "live", result: "no_data" });
+    return { received: true };
+  }
 
   // Durable order lookup by provider order id (invoice/subscription/payment intent).
   const orderId =
@@ -275,15 +337,20 @@ export async function handleWebhook(request, env) {
     data.payment_intent ||
     data.id;
   const order = orderId ? await resolveOrder(env, provider, orderId) : null;
+  const orderRef = order ? order.provider_order_id : orderId ? String(orderId) : null;
 
+  let result = "acknowledged";
   switch (event.type) {
     case "checkout.session.completed": {
       // Never grant from a redirect: fulfillment happens only from this signed
       // path (and the bounded plan refresh re-verifies server-side).
-      if (data.payment_status !== "paid" && data.status !== "complete") return status(200);
-      if (!order) return status(200); // unverifiable → no side effects
+      if (data.payment_status !== "paid" && data.status !== "complete") break;
+      if (!order) break; // unverifiable → no side effects
       const failures = verifyLiveEventBinding(env, data, order);
-      if (mode === "live" && failures.length) return status(400);
+      if (mode === "live" && failures.length) {
+        result = "binding_failed";
+        throw new Error(`stripe_event_binding:${failures.join(",")}`);
+      }
       await fulfillOnce(env, {
         provider,
         mode,
@@ -299,20 +366,27 @@ export async function handleWebhook(request, env) {
           periodEnd: null,
         },
       });
-      return status(200);
+      result = "granted";
+      break;
     }
     case "invoice.payment_succeeded": {
-      if (!order) return status(200); // unrelated notification, acknowledged
+      if (!order) break; // unrelated notification, acknowledged
       const paid = data.paid === true || data.status === "paid";
-      if (!paid) return status(200);
+      if (!paid) break;
       if (mode === "live") {
         const failures = verifyLiveEventBinding(env, data, order);
-        if (failures.length) return status(400);
+        if (failures.length) {
+          result = "binding_failed";
+          throw new Error(`stripe_event_binding:${failures.join(",")}`);
+        }
         const period = data.period;
         if (period && period.start && period.end) {
           // Renewal must extend the entitlement period.
           const ok = await extendRenewal(env, order, period.end);
-          if (!ok) return status(400);
+          if (!ok) {
+            result = "renewal_failed";
+            throw new Error("stripe_event_renewal_failed");
+          }
         }
       }
       await fulfillOnce(env, {
@@ -330,33 +404,92 @@ export async function handleWebhook(request, env) {
           periodEnd: null,
         },
       });
-      return status(200);
+      result = "renewed";
+      break;
     }
     case "invoice.payment_failed": {
       // Acknowledge without granting.
-      return status(200);
+      result = "payment_failed";
+      break;
     }
     case "charge.refunded": {
-      if (!order) return status(200);
+      if (!order) break;
       const refundId = event.data && event.data.object && event.data.object.refunded ? order.provider_order_id : null;
       // Deduplicate refunds by refund id (charge id here).
-      if (!refundId) return status(200);
+      if (!refundId) break;
       if (mode === "live") {
         const failures = verifyLiveEventBinding(env, data, order);
-        if (failures.length) return status(400);
+        if (failures.length) {
+          result = "binding_failed";
+          throw new Error(`stripe_event_binding:${failures.join(",")}`);
+        }
       }
       await revoke(env, order, "refunded");
-      return status(200);
+      result = "refunded";
+      break;
     }
     case "customer.subscription.deleted": {
-      if (!order) return status(200);
+      if (!order) break;
       await revoke(env, order, "canceled");
-      return status(200);
+      result = "canceled";
+      break;
     }
     default:
       // Acknowledge unrelated notifications without side effects.
-      return status(200);
+      result = "unhandled";
+      break;
   }
+
+  // Record the event id after the writes commit (a retry re-enters the switch
+  // and the order-level dedupe keeps the grant single).
+  await recordStripeEvent(env, {
+    eventId,
+    eventType: event.type,
+    livemode: mode === "live",
+    orderId: orderRef,
+    result,
+  });
+  return { received: true, result };
+}
+
+/** Verify a live event carries everything entitlement depends on. */
+function verifyLiveEventBinding(env, obj, order) {
+  const failures = [];
+  if (!obj.id) failures.push("missing_id");
+  if (!order) failures.push("no_durable_order");
+  if (order) {
+    if (order.project_id !== (env.SHIPSITE_PROJECT_ID || "")) failures.push("project_mismatch");
+    if (!order.user_id && !order.guest_session_id) failures.push("no_purchaser");
+    if (!order.tier_id) failures.push("no_plan");
+    if (!order.currency) failures.push("no_currency");
+    if (!(order.amount_usd > 0)) failures.push("no_amount");
+  }
+  return failures;
+}
+
+export async function handleWebhook(request, env) {
+  const secret = env.SIGNATURE_WEBHOOK_SECRET || env.PAYMENT_SECRET_KEY || "";
+  const rawBody = await readRawBody(request);
+  const now = Math.floor(Date.now() / 1000);
+  const check = verifySignedTimestamp(rawBody, request.headers.get("stripe-signature"), secret, now);
+  if (!check.ok) return status(400);
+
+  let event;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return status(400);
+  }
+  if (!event || typeof event !== "object" || !event.type) return status(400);
+
+  // Verification is done; fulfillment is shared with the signed relay.
+  try {
+    await fulfillStripeEvent(event, env);
+  } catch (err) {
+    console.error("webhook_fulfill_error", err?.message);
+    return status(500);
+  }
+  return status(200);
 }
 
 async function extendRenewal(env, order, periodEndUnix) {

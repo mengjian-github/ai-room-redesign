@@ -1,3 +1,6 @@
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
@@ -212,6 +215,21 @@ export default {
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
     const { pathname } = new URL(request.url);
+    // The platform's own auth and relay run first, before this site's API and
+    // static fallback (owner-accounts.md): every route they claim they keep,
+    // and every route they return null for falls through to the handlers below.
+    const authResponse = await handleShipsiteAuth(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+    });
+    if (authResponse) return authResponse;
+
+    const { fulfillStripeEvent } = await import("./backend/pay.mjs");
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
+
     if (pathname.startsWith("/api/")) {
       const { handleApi } = await import("./backend/api.mjs");
       const apiResponse = await handleApi(request, env, ctx);

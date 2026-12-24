@@ -31,6 +31,57 @@
       "body": "Work through the paint palette swatches over several rounds: tap a color, watch the wall update inside your mask, flip the before-and-after slider to see the change against the original photo, then tap the next candidate. Because the mask is saved, switching colors costs nothing — the same selection is reused for every swatch you try. Keep going until one color clearly wins, and if a color looks wrong, the slider shows you exactly why before you commit."
     },
     {
+      "id": "worked-example",
+      "title": "A worked example: beige to sage green",
+      "body": "Take a living room photo shot in daylight, with a beige wall behind a gray sofa under a white ceiling. Step one: tap the middle of the wall, well away from the sofa back and the ceiling line. The mask spreads over the connected beige area and stops where the color changes. Step two: read the edges. If the mask crossed onto the white trim below the wall, erase that part. If a shadow from the sofa left the lower third as a separate patch, brush across the shadow so both patches belong to one selection. Step three: tap Sage Green in the palette. Only the masked wall changes; the sofa stays gray, the ceiling stays white and the lamp stays where it was. Step four: flip the before-and-after slider to compare the green wall with the beige original, then try two more candidates on the same mask and keep the one that reads well both in the bright part of the wall and in the shadowed corner. Step five: export the PNG. The file is the recolored photo, without a watermark, and it lands on your device."
+    },
+    {
+      "id": "choosing-a-color",
+      "title": "How to choose between the colors you tried",
+      "body": "The editor can show you twenty candidates in a minute; the room has to live with one for years. These four checks turn a shortlist into a decision, and each one uses only what the photo and the room already tell you.",
+      "items": [
+        {
+          "title": "Judge each color in the wall's own light",
+          "body": "Look at every candidate on the brightest part of the wall and on the part in shadow. A color that holds in both is the safer buy. A room that gets little direct sun turns cold quickly, so warm neutrals usually suit it; a room with strong sun can carry cooler grays and blues without looking dull."
+        },
+        {
+          "title": "Compare against what stays",
+          "body": "The furniture, the floor and the ceiling do not change in the photo, and they will not change in the room. Hold each candidate against the sofa, the rug and the floor: the wall should sit with them rather than shout over them."
+        },
+        {
+          "title": "Check the whites you already have",
+          "body": "Ceiling white, trim white and wall white are rarely the same white. A warm white on the wall beside a cool white ceiling reads yellow; a cool white beside warm trim reads blue. Pick the wall white that matches the fixed whites in the room."
+        },
+        {
+          "title": "Shortlist to two, then test on the wall",
+          "body": "Keep two candidates in the editor, then paint a sample patch of each on the real wall and look at both in the morning and in the evening. A screen shows the color under the photograph's light, not under your room's light, so the patch is the last check before you buy a tin."
+        },
+        {
+          "title": "Settle the finish before you buy the tin",
+          "body": "A photograph cannot show sheen: matte, eggshell and satin walls all take the same preview color. Matte hides small surface flaws and softens glare; eggshell wipes clean and suits busy rooms; satin and gloss reflect more light and show every bump. Choose the finish for the room's wear and its surface, then let the preview settle the color."
+        }
+      ]
+    },
+    {
+      "id": "what-to-photograph",
+      "title": "What to photograph for an honest preview",
+      "body": "The recolor keeps the photograph's own light, so a good photo makes a preview you can trust. Three habits cover most rooms.",
+      "items": [
+        {
+          "title": "Stand back until the whole wall fits",
+          "body": "Take the photo from where you usually sit, with the wall filling most of the frame. A close shot of a corner hides how the color meets the floor and the ceiling."
+        },
+        {
+          "title": "Use daylight and no flash",
+          "body": "Flash flattens the wall and washes out texture, so the preview looks flatter than the room. A daylight photo keeps the shading the recolor preserves."
+        },
+        {
+          "title": "Shoot the wall roughly square on",
+          "body": "A steep angle makes the far end of the wall darker than the near end, and the preview repeats that gradient. Standing square to the wall gives the most even comparison between candidates."
+        }
+      ]
+    },
+    {
       "id": "export-and-troubleshoot",
       "title": "Export and troubleshoot",
       "body": "When a color wins, export an unwatermarked PNG straight from the browser — no account, no waiting, the file lands on your device. If any step fought back, one of these fixes usually settles it.",
@@ -46,6 +97,26 @@
         {
           "title": "Photo over the size limit",
           "body": "Photos above 20 MB will not load. Crop the photo to the room, or export it at a lower resolution in your phone's gallery app, then load it back in."
+        },
+        {
+          "title": "The wall and the ceiling are the same color",
+          "body": "A tap grows only across a connected area of similar color, so it can run from the wall onto a ceiling painted in the same tone. Erase the part that climbed onto the ceiling, then apply the color again."
+        },
+        {
+          "title": "A strip behind furniture was missed",
+          "body": "The mask follows the connected area, so a strip hidden behind a sofa or a corner in deep shadow can sit outside it. Brush over the missed strip to add it to the selection before you apply the color again."
+        },
+        {
+          "title": "The photo is dark or heavily tinted",
+          "body": "A photo taken at night under a warm lamp tints every candidate toward orange, because the recolor keeps the wall's own shading. Compare colors on a daylight photo when you can; with only a dim one, treat the result as a shortlist and confirm with a sample patch."
+        },
+        {
+          "title": "The exported file looks flatter than expected",
+          "body": "The exported PNG is the recolored photo rather than a picture of the editor, so it carries the photo's own shadows and texture. If a wall looks flatter than you expected, flip the before-and-after slider once more before exporting: what the slider shows is what the file holds."
+        },
+        {
+          "title": "Two walls of the same tone meet in a corner",
+          "body": "A tap grows across connected color, so two walls painted in one tone are selected together and recolored as a pair. If you meant to change only the wall behind the sofa, erase the second wall from the mask, then apply the color again."
         }
       ]
     },
@@ -76,6 +147,10 @@
     {
       "question": "Does it change my furniture or layout?",
       "answer": "No. Only the color of the area inside your confirmed mask changes. Before you export, flip the before/after slider: the original stays visible beside the recolor, so anything that moved or changed shows immediately. Whole-room changes are the separate paid restyling service."
+    },
+    {
+      "question": "Can I recolor a second wall in the same photo?",
+      "answer": "Yes. Erase the first wall from the mask, tap the second wall to build a fresh selection and apply another palette color to it. Each export is its own PNG, so you can keep one file per wall and compare them side by side."
     }
   ]
 }

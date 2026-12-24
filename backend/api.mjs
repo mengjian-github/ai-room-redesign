@@ -91,15 +91,33 @@ async function handleEvent(request, env) {
   const { DB } = env;
   if (!DB) return json({ ok: false, error: "storage_unavailable" }, 503);
   const props = typeof body.props === "object" && body.props !== null ? body.props : {};
+  // First-party prop allowlist: only aggregate, anonymous, non-identifying
+  // fields survive. Free text, raw URLs, titles and browser-claimed ids are
+  // dropped before the row is written; sid/attempt_id are never retained.
+  const ALLOWED_PROPS = new Set([
+    "probe", "site_version_id", "entrance", "kit", "export", "export_kind",
+    "plan_id", "tier_id", "offer_id", "variant", "moment", "ref", "mode",
+    "attempt", "status", "width", "height", "count", "step", "source",
+    "reason", "file_type", "locale", "viewport", "action", "tool", "page",
+  ]);
   const clean = {};
   for (const [k, v] of Object.entries(props)) {
-    if (!SAFE_WORD.test(k)) continue;
-    if (typeof v === "string" && v.length <= 200 && !/[<>"]/.test(v)) clean[k] = v;
+    if (!ALLOWED_PROPS.has(k) || !SAFE_WORD.test(k)) continue;
+    if (k === "sid" || k === "attempt_id") continue;
+    if (typeof v === "string" && v.length <= 200 && /^[A-Za-z0-9_.:/-]{1,64}$/.test(v)) clean[k] = v;
     else if (typeof v === "number" && Number.isFinite(v)) clean[k] = v;
-    else if (name === "page_view" && k === "entrance" && v === true) clean.entrance = true;
+    else if (typeof v === "boolean") clean[k] = v;
   }
+  // The version is never a browser claim: it comes only from this Worker's
+  // own validated env, and is omitted when the deployment has none.
+  const version = typeof env.SHIPSITE_EVENT_VERSION === "string" ? env.SHIPSITE_EVENT_VERSION.trim() : "";
+  if (/^ver_[a-zA-Z0-9_.-]{1,124}$/.test(version)) clean.site_version_id = version;
+  else delete clean.site_version_id;
+  if (name === "page_view" && clean.entrance === true) clean.entrance = true;
+  else delete clean.entrance;
   // Aggregate mode: the kit's sid and attempt_id are never retained.
   delete clean.sid;
+  delete clean.attempt_id;
   await DB.prepare("INSERT INTO shipsite_events (id, name, path, props, created_at) VALUES (?, ?, ?, ?, ?)")
     .bind(id("evt_"), name, String(body.path ?? "/").slice(0, 200), JSON.stringify(clean), new Date().toISOString())
     .run();

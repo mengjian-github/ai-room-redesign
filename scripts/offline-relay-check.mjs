@@ -8,9 +8,14 @@
 import { createHmac } from "node:crypto";
 import { handleShipsiteRelay } from "../lib/shipsite-relay.mjs";
 
+import { randomBytes } from "node:crypto";
+
 const HOST = "ai-room-redesign.com";
 const PROJECT = "prj_4f5313d1-014";
-const SECRET = `relay-secret-${Date.now()}`;
+// The relay route is inert until OWNER_RELAY_SECRET is bound: without it the
+// module answers 503 relay_not_configured, which is a setup state, not the
+// contract this harness asserts on. Generated per run, never a real secret.
+const SECRET = `relay-secret-${Date.now()}-${randomBytes(16).toString("hex")}`;
 const now = () => Math.floor(Date.now() / 1000);
 
 const sign = (secret, t, body) => `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`, "utf8").digest("hex")}`;

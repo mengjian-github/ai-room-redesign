@@ -100,7 +100,7 @@
         },
         {
           "title": "The wall and the ceiling are the same color",
-          "body": "A tap grows only across a connected area of similar color, so it can run from the wall onto a ceiling painted in the same tone. Erase the part that climbed onto the ceiling, then apply the color again."
+          "body": "The wall meets the ceiling with no color change between them, so the tap has nothing to stop at. Erase the part that climbed onto the ceiling, then apply the color again."
         },
         {
           "title": "A strip behind furniture was missed",

@@ -21,6 +21,10 @@ import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 // for signature verification (never through readJson).
 export { handleRelay } from "./pay-relay.mjs";
 
+// The real payment provider (Stripe) — used only when no provider is injected.
+// Imports belong at the top of an ESM module.
+import { defaultProvider } from "./provider-stripe.mjs";
+
 // ---------------------------------------------------------------------------
 // Configuration
 // ---------------------------------------------------------------------------
@@ -668,88 +672,6 @@ export async function handlePortal(request, env, deps = {}) {
   }
   if (!session || !session.url) return json({ error: "portal_unavailable" }, 503);
   return json({ url: session.url });
-}
-
-// ---------------------------------------------------------------------------
-// The real payment provider (Stripe) — used only when no provider is injected.
-// ---------------------------------------------------------------------------
-
-function defaultProvider(secretKey) {
-  if (!secretKey) return null;
-  const post = async (path, params) => {
-    const res = await fetch(`https://api.stripe.com/v1/${path}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams(params).toString(),
-    });
-    return res.json();
-  };
-  const lineItems = (r) => {
-    const item = {
-      "line_items[0][quantity]": "1",
-      "line_items[0][price_data][currency]": r.currency,
-      "line_items[0][price_data][unit_amount]": String(Math.round(r.amountUsd * 100)),
-      "line_items[0][price_data][product_data][name]": r.planId,
-    };
-    if (r.mode === "subscription") {
-      item["line_items[0][price_data][recurring][interval]"] = r.period === "year" ? "year" : "month";
-    }
-    return item;
-  };
-  const metaParams = (r) => {
-    const out = {
-      "metadata[shipsite_project_id]": r.metadata.shipsite_project_id,
-      "metadata[shipsite_tier_id]": r.metadata.shipsite_tier_id,
-      "metadata[order_id]": r.metadata.order_id,
-      "client_reference_id": r.orderId,
-    };
-    if (r.mode === "subscription") {
-      out["subscription_data[metadata][shipsite_project_id]"] = r.metadata.shipsite_project_id;
-      out["subscription_data[metadata][shipsite_tier_id]"] = r.metadata.shipsite_tier_id;
-      out["subscription_data[metadata][order_id]"] = r.metadata.order_id;
-    } else {
-      out["payment_intent_data[metadata][shipsite_project_id]"] = r.metadata.shipsite_project_id;
-      out["payment_intent_data[metadata][shipsite_tier_id]"] = r.metadata.shipsite_tier_id;
-      out["payment_intent_data[metadata][order_id]"] = r.metadata.order_id;
-    }
-    return out;
-  };
-  return {
-    name: "stripe",
-    async createCheckoutSession(r) {
-      return post("/checkout/sessions", {
-        mode: "payment",
-        success_url: r.successUrl,
-        cancel_url: r.cancelUrl,
-        ...lineItems(r),
-        ...metaParams(r),
-      });
-    },
-    async createSubscription(r) {
-      return post("/checkout/sessions", {
-        mode: "subscription",
-        success_url: r.successUrl,
-        cancel_url: r.cancelUrl,
-        ...lineItems(r),
-        ...metaParams(r),
-      });
-    },
-    async retrieveCheckoutSession(id) {
-      const res = await fetch(
-        `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}`,
-        { headers: { Authorization: `Bearer ${secretKey}` } }
-      );
-      return res.json();
-    },
-    async createPortalSession({ returnUrl }) {
-      // A billing portal session needs the provider customer id, which only
-      // exists once a real subscription does; without one there is no portal.
-      return null;
-    },
-  };
 }
 
 // ---------------------------------------------------------------------------

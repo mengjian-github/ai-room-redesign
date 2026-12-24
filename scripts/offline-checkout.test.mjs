@@ -46,13 +46,17 @@ function makeDb() {
     },
     async batch(statements) {
       // D1 batch runs transactionally and returns one result per statement.
-      // node:sqlite has no prepared-statement .bind(): resolve parameters
-      // positionally against the statement text before executing.
+      // Each element is a prepared statement (the result of .prepare().bind()),
+      // which carries its bound parameters and a .run() method.
       const results = [];
       for (const s of statements) {
         const stmt = typeof s === "function" ? s(sqlite) : s;
-        const info = stmt.__params || [];
-        results.push(await stmt.__stmt.run(...info));
+        if (stmt && typeof stmt.run === "function") {
+          results.push(await stmt.run());
+        } else {
+          const info = stmt.__params || [];
+          results.push(await stmt.__stmt.run(...info));
+        }
       }
       return results;
     },
@@ -260,6 +264,8 @@ test("signed webhook grants once; replay, refund and isolation hold", async () =
         currency: "usd",
         mode: "subscription",
         customer_details: { email: "buyer@example.test" },
+        payment_status: "paid",
+        status: "complete",
         ...extra,
       } },
     });

@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Container, Section, Faq, inline } from "@/components/Layout";
-import type { PageSection, PageContent } from "@/lib/content";
+import type { PageSection, PageContent, PageTable } from "@/lib/content";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
 
@@ -16,12 +16,46 @@ export function paras(body: string): ReactNode[] {
     .map((text, index) => <p key={index}>{inline(text)}</p>);
 }
 
+/** A section's table as the wide half beside its reading column, keeping the scroll frame on a phone. */
+export function sectionTable(table: PageTable): ReactNode {
+  return (
+    <div key="table" className="ss-scroll">
+      <table>
+        {table.caption ? <caption>{table.caption}</caption> : null}
+        <thead>
+          <tr>
+            {table.columns.map((column) => (
+              <th key={column} scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, index) => (
+            <tr key={index}>
+              {row.cells.map((cell, cellIndex) => (
+                <td key={cellIndex} data-column={table.columns[cellIndex]}>{inline(cell)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** The approved sections, in the content file's own order. */
 export function Sections({ sections, visuals }: { sections: PageSection[]; visuals?: Record<string, ReactNode> }) {
   return (
     <>
       {sections.map((section) => (
-        <Section key={section.id} id={section.id === "policy" ? "policy-details" : section.id} title={section.title}>
+        <Section
+          key={section.id}
+          id={section.id === "policy" ? "policy-details" : section.id}
+          title={section.title}
+          aside={section.table ? sectionTable(section.table) : undefined}
+        >
           {paras(section.body)}
           {visuals?.[section.id] ?? null}
           {section.steps?.length ? (
@@ -40,31 +74,6 @@ export function Sections({ sections, visuals }: { sections: PageSection[]; visua
                 </li>
               ))}
             </ul>
-          ) : null}
-          {section.table ? (
-            <div className="ss-scroll">
-              <table>
-                {section.table.caption ? <caption>{section.table.caption}</caption> : null}
-                <thead>
-                  <tr>
-                    {section.table.columns.map((column) => (
-                      <th key={column} scope="col">
-                        {column}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {section.table.rows.map((row, index) => (
-                    <tr key={index}>
-                      {row.cells.map((cell, cellIndex) => (
-                        <td key={cellIndex} data-column={section.table?.columns[cellIndex]}>{inline(cell)}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           ) : null}
         </Section>
       ))}

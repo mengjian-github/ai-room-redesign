@@ -51,7 +51,7 @@
       "items": [
         {
           "title": "Only the mask you confirm",
-          "body": "Your tap builds a color mask covering the connected area of similar color; brush strokes add to it and erasing trims it back. Pixels outside the mask are never touched, so trim, floor and furniture keep their own colors."
+          "body": "Brush strokes add to the mask and erasing trims it back. Pixels outside it are never touched, so trim, floor and furniture keep their own colors."
         },
         {
           "title": "Shadows and texture survive",
@@ -94,6 +94,16 @@
       "id": "limits",
       "title": "Honest limits",
       "body": "Every editor has edges. These are this tool's color limitations, stated plainly.",
+      "table": {
+        "caption": "The tool's own numbers, beside the limits",
+        "columns": ["Fact", "Figure"],
+        "rows": [
+          { "cells": ["Photo formats accepted", "JPG, PNG or WebP, up to 20 MB"] },
+          { "cells": ["Typical time per wall", "Under a minute"] },
+          { "cells": ["Export", "An unwatermarked PNG, saved from your browser"] },
+          { "cells": ["Where the work runs", "Entirely on your device — nothing is uploaded"] }
+        ]
+      },
       "items": [
         {
           "title": "Uneven lighting and heavy texture",

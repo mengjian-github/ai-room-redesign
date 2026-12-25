@@ -115,7 +115,7 @@
           "title": "Brush it",
           "body": "When two regions refuse to merge into one mask, brush the gap between them: the added pixels join the same mask, so the whole wall takes the next color in one pass."
         },
-        { "title": "It fights back", "body": "Very dark or blown-out walls have too little color to replace." }
+        { "title": "It fights back", "body": "A wall under harsh sunlight already carries bright and dark patches of its own; the recolor keeps those, so the result stays uneven in the shadow and highlights it started with." }
       ]
     },
     {

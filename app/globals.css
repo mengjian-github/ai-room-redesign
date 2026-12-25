@@ -515,7 +515,7 @@ figure { margin: 0; }
 
 /* Keep adjacent sections on the same readable column. The section's padding
    stays on the kit's token, so every pair of sections spaces the same way. */
-main article > .ss-section > .ss-container,
+main article > .ss-section:not([data-reading]) > .ss-container,
 main article > .ss-container {
   display: flex; flex-direction: column; grid-column: feature;
   width: 100%; max-width: 1120px; margin-inline: auto; gap: 16px;
@@ -674,7 +674,7 @@ main .rr-soon-panel .rr-button { width:fit-content; max-width:100%; white-space:
    this band keeps only the spacing between its own children. */
 .rr-service-info { margin-block: 0; padding-block: 0; }
 @media (min-width: 930px) {
-  main article > .rr-sample + .ss-section > .ss-container { max-width:1120px; }
+  main article > .rr-sample + .ss-section:not([data-reading]) > .ss-container { max-width:1120px; }
   main article > .rr-sample + .ss-section .rr-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; }
 }
 @media (max-width: 600px) {

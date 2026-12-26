@@ -35,4 +35,4 @@ input[type="range"]:focus-visible{outline:2px solid var(--secondary);outline-off
 .hex-readout{font-family:var(--font-mono)}
 [data-tool-status]{font:15px/1.5 var(--font-body);color:var(--text-soft)}
 [data-tool-status][data-tone="error"]{color:#8C1D18}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}*:not(.ss-index,.ss-index *){transform:none!important}}

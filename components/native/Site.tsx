@@ -54,9 +54,9 @@ export function Sections({ sections, visuals }: { sections: PageSection[]; visua
           key={section.id}
           id={section.id === "policy" ? "policy-details" : section.id}
           title={section.title}
-          aside={section.table ? sectionTable(section.table) : undefined}
         >
           {paras(section.body)}
+          {section.table ? sectionTable(section.table) : null}
           {visuals?.[section.id] ?? null}
           {section.steps?.length ? (
             <ol className="rr-steps">

@@ -569,6 +569,16 @@ main .rr-button { max-width: 100%; line-height: 1.25; padding-block: 12px; text-
     gap: 16px clamp(40px, 5vw, 76px);
     align-content: start;
   }
+  /* The page's last line (Last updated) sits on the same edge as the sections
+     above it: the article becomes the same three-line grid, sections keep the
+     full band, and the bare container takes the feature track they all share. */
+  main article:has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) {
+    display: grid; grid-template-columns: var(--ss-lines);
+  }
+  main article:has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > .ss-section { grid-column: 1 / -1; }
+  main article:has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > .ss-container {
+    grid-column: feature; margin-inline: 0; width: 100%; max-width: var(--ss-feature);
+  }
   main article:has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > .ss-section > .ss-container > * { grid-column: 1; }
 }
 

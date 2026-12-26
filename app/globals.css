@@ -139,10 +139,12 @@
 }
 .rr-mobile-link:hover { background: var(--surface-alt); color: var(--accent-deep); }
 .rr-mobile-cta { color: var(--accent); }
-@media (min-width: 861px) {
+/* Collapse the header into its openable menu from 1024px down, so the
+   header actions never wrap onto a second line at tablet widths. */
+@media (min-width: 1025px) {
   .rr-menu { display: none; }
 }
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .rr-nav { display: none; }
   .rr-cta-link { display: none; }
   .rr-header-inner { gap: 16px; }
@@ -676,7 +678,7 @@ main article #comparison > .ss-container { max-width: 1120px; }
 .rr-pair figcaption { position:absolute; left:14px; bottom:14px; color:white; background:#143730; font-weight:650; font-size:15px; line-height:1.4; padding:6px 12px; border-radius:8px; }
 .rr-sample[data-pair="loading"] .rr-pair { visibility:hidden; }
 .rr-tool-band:has(.wr-editing) + .rr-sample { display:none; }
-main .rr-soon-panel { margin:0; padding:clamp(19px,3vw,32px); gap:16px; }
+main .rr-soon-panel { margin:0; padding:clamp(24px,3vw,36px); gap:16px; }
 main .rr-soon-panel .rr-status { color:var(--accent-deep); font-weight:700; font-size:1.2rem; }
 main .rr-soon-panel .rr-button { width:fit-content; max-width:100%; white-space:normal; min-height:52px; text-align:center; }
 .rr-service-info summary { font-weight:650; cursor:pointer; padding:10px 0; color:var(--accent-deep); }
@@ -693,3 +695,32 @@ main .rr-soon-panel .rr-button { width:fit-content; max-width:100%; white-space:
   .rr-tool-band:has(+ .rr-sample) #wall-recolor .wr-start { gap:4px; }
   .rr-tool-band:has(+ .rr-sample) #wall-recolor .ss-drop { padding-block:22px 14px; }
 }
+
+/* ── Guide layout repair (owner-requested, scoped) ────────────────────────
+   /ai-room-restyling/ hero (#top): head and body span the container's full
+   reading grid instead of the narrow measure column, the body reads as one
+   block, and the flow takes the full width. The container stays the shared,
+   centred min(100%,70rem) so hero and body keep one left edge and the long
+   guides' index column is untouched. */
+main article > .ss-section#top > .ss-container { inline-size: min(100%, 70rem); margin-inline: auto; }
+main article > .ss-section#top .ss-head,
+main article > .ss-section#top .ss-body { grid-column: 1 / -1; }
+main article > .ss-section#top .ss-body { display: block; }
+main article > .ss-section#top .ss-flow { inline-size: 100%; max-inline-size: none; }
+/* The soon panel: the status takes its own full row; below it the two
+   answer groups sit in equal columns (left-aligned, headings top-aligned)
+   from 1025px up, and in reading order in one column below that. */
+main .rr-soon-panel .rr-soon-groups { display: grid; gap: 24px; }
+main .rr-soon-panel .rr-soon-group h2 { margin: 0 0 10px; }
+main .rr-soon-panel .rr-soon-group p { margin: 0 0 12px; }
+main .rr-soon-panel .rr-soon-group .rr-button { margin-top: 4px; }
+@media (min-width: 1025px) {
+  main .rr-soon-panel .rr-soon-groups { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 48px; align-items: start; }
+}
+@media (max-width: 1024px) {
+  main .rr-soon-panel .rr-soon-group h2 { font-size: 1.45rem; }
+  main .rr-soon-panel .rr-soon-group p { margin-bottom: 10px; }
+}
+/* Adjacent .rr-button actions sit in one wrapping row with a 12px gap. */
+.rr-button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.rr-button-row .rr-button { min-height: 44px; }

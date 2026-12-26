@@ -268,6 +268,7 @@ async function handleAuthLogout(request, env) {
 // ---------- pay (checkout, plan, status; relay/webhook fulfillment) ----------
 
 import { handleWebhook, handleCheckout, handlePlan, handlePayStatus } from "./pay.mjs";
+import { visitor } from "./visitor.mjs";
 
 // ---------- router ----------
 

@@ -293,7 +293,17 @@ export async function handleApi(request, env, ctx) {
     // handleApi runs; the site's own webhook verifies STRIPE_WEBHOOK_SECRET and
     // then shares fulfillment with the relay through fulfillStripeEvent.
     if (pathname === "/api/pay/webhook" && request.method === "POST") return withCors(await handleWebhook(request, env), cors);
-    if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await handleCheckout(request, env), cors);
+    if (pathname === "/api/pay/checkout" && (request.method === "POST" || request.method === "GET")) {
+      const res = await handleCheckout(request, env, cors);
+      // A plain checkout <a href> navigates with GET: send the visitor to the
+      // hosted session instead of answering JSON. Errors stay JSON.
+      if (request.method === "GET" && res.status === 200) {
+        const data = await res.json();
+        if (data && data.url) return new Response(null, { status: 303, headers: { location: data.url } });
+        return json({ error: "provider_error" }, 502, cors);
+      }
+      return withCors(res, cors);
+    }
     if (pathname === "/api/pay/plan" && request.method === "POST") return withCors(await handlePlan(request, env), cors);
     if (pathname === "/api/pay/return" && request.method === "GET") return withCors(await handleReturn(request, env), cors);
     if (pathname === "/api/pay/portal" && request.method === "POST") return withCors(await handlePortal(request, env), cors);

@@ -8,6 +8,10 @@ export function VisitorMenu() {
   const [error, setError] = useState(false);
   if (account.status === "loading" || (account.status === "signed-out" && !account.signInReady)) return null;
   const active = account.status === "signed-in";
+  // Signed out: the header itself carries the visible Sign in with Google
+  // control (data-shipsite-google-login, rendered by AccountAreaView).
+  if (!active && account.signInReady) return <AccountAreaView account={account} />;
+  if (!active) return null;
   async function logout() {
     try {
       const r = await fetch("/api/auth/logout", {method:"POST", headers:{"X-Requested-With":"fetch"}});

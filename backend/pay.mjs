@@ -591,10 +591,16 @@ export async function handleCheckout(request, env, deps = {}) {
 
   // 4. Validate the request against the approved catalog — never invent a plan.
   let body = null;
-  try {
-    body = await request.json();
-  } catch {
-    body = null;
+  if (request.method === "GET") {
+    // Checkout links (<a href="/api/pay/checkout?plan=…">) carry the plan in
+    // the query string; the JSON POST path keeps working unchanged.
+    body = Object.fromEntries(new URL(request.url).searchParams);
+  } else {
+    try {
+      body = await request.json();
+    } catch {
+      body = null;
+    }
   }
   if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
 

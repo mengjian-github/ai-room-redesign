@@ -10,11 +10,13 @@ export default function PricingPage({ content }: NativeRouteProps) {
   const intro = content.sections.find(s => s.id === "faq");
   const cards: {title: string; body?: string; items?: string[]}[] = plans?.items ?? [];
   const hasAnnual = cards.some(card => /yearly/i.test(card.title));
+  const checkoutHref = (tier: string, period: string, intro: boolean) =>
+    `/api/pay/checkout?plan=${tier}&period=${period}${intro ? "&intro=1" : ""}`;
 
   return (
     <PageShell>
       <Section id="top" className="rr-pricing-head" level={1} title={content.h1}>
-        <p>Try a wall color for free. Whole-room restyling plans are coming soon.</p>
+        <p>Try a wall color for free. Whole-room restyling plans are ready when you are.</p>
       </Section>
       {plans ? (
         <Section id="plans" className="rr-price-options" title={plans.title}>
@@ -40,8 +42,19 @@ export default function PricingPage({ content }: NativeRouteProps) {
                   billing={hasAnnual && paid && !pass ? yearly ? "year" : "month" : undefined}
                   featured={featured}>
                   {plan.items?.length ? <ul className="rr-plan-list">{plan.items.map((line, i) => <li key={i}>{inline(line)}</li>)}</ul> : null}
-                  {paid ? <span className="rr-plan-soon">Coming soon</span> :
-                    <Link href="/" className="rr-button rr-button-primary">Open the free editor</Link>}
+                  {paid ? (
+                    <a
+                      href={checkoutHref(pass ? "day-pass" : name.toLowerCase() === "studio" ? "studio" : "restyle", pass ? "one_time" : yearly ? "year" : "month", !pass && !yearly)}
+                      data-shipsite-checkout=""
+                      data-product={pass ? "day-pass" : name.toLowerCase() === "studio" ? "studio" : "restyle"}
+                      data-period={pass ? "one_time" : yearly ? "year" : "month"}
+                      className="rr-button rr-button-primary"
+                    >
+                      Buy {name}
+                    </a>
+                  ) : (
+                    <Link href="/" className="rr-button rr-button-primary">Open the free editor</Link>
+                  )}
                 </PlanCard>
               );
             })}

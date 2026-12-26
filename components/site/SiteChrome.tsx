@@ -91,7 +91,7 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
           ))}
         </nav>
         <div className="rr-header-end">
-          {!(launch as {freeFirstLaunch?: {deferred?: string[]}}).freeFirstLaunch?.deferred?.includes("google_sign_in") && <VisitorMenu />}
+          <VisitorMenu />
           <Link
             href={editorHref}
             className="rr-cta-link"

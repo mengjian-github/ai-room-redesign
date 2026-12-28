@@ -14,7 +14,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
   return (
     <PageShell>
       <Section id="top" className="rr-pricing-head" level={1} title={content.h1}>
-        <p>Try a wall color for free. Whole-room restyling plans are coming soon.</p>
+        <p>Try a wall color for free, or restyle whole rooms with a plan below.</p>
       </Section>
       {plans ? (
         <Section id="plans" className="rr-price-options" title={plans.title}>
@@ -27,6 +27,9 @@ export default function PricingPage({ content }: NativeRouteProps) {
               const yearly = /yearly/i.test(plan.title);
               const name = plan.title.split(" — ")[0].replace(/ yearly$/i, "");
               const featured = name === "Restyle";
+              const tierId = !paid ? null : pass ? "day-pass"
+                : featured ? (yearly ? "restyle-annual" : "restyle")
+                : name === "Studio" ? (yearly ? "studio-annual" : "studio") : null;
               const trial = /first month/i.test(body);
               const cadence = !paid ? "" : pass ? "once" : trial ? "first month" : yearly ? "/ mo avg." : "/ month";
               const details = !paid ? body : body.slice(price!.length)
@@ -40,8 +43,13 @@ export default function PricingPage({ content }: NativeRouteProps) {
                   billing={hasAnnual && paid && !pass ? yearly ? "year" : "month" : undefined}
                   featured={featured}>
                   {plan.items?.length ? <ul className="rr-plan-list">{plan.items.map((line, i) => <li key={i}>{inline(line)}</li>)}</ul> : null}
-                  {paid ? <span className="rr-plan-soon">Coming soon</span> :
-                    <Link href="/" className="rr-button rr-button-primary">Open the free editor</Link>}
+                  {tierId
+                    ? <a className="rr-button rr-button-primary" href={`/api/pay/checkout?plan=${tierId}`} data-shipsite-checkout data-product={tierId}>
+                        {pass ? "Get the 24-Hour Pass" : `Get ${name}`}
+                      </a>
+                    : paid ? <span className="rr-plan-soon">Coming soon</span> : null}
+                  {!paid ?
+                    <Link href="/" className="rr-button rr-button-primary">Open the free editor</Link> : null}
                 </PlanCard>
               );
             })}

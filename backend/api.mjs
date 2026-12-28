@@ -267,7 +267,7 @@ async function handleAuthLogout(request, env) {
 
 // ---------- pay (checkout, plan, status; relay/webhook fulfillment) ----------
 
-import { handleWebhook, handleCheckout, handlePlan, handlePayStatus } from "./pay.mjs";
+import { handleWebhook, handleCheckout, handlePlan, handlePayStatus, handleReturn, handlePortal } from "./pay.mjs";
 
 // ---------- router ----------
 
@@ -293,7 +293,8 @@ export async function handleApi(request, env, ctx) {
     // handleApi runs; the site's own webhook verifies STRIPE_WEBHOOK_SECRET and
     // then shares fulfillment with the relay through fulfillStripeEvent.
     if (pathname === "/api/pay/webhook" && request.method === "POST") return withCors(await handleWebhook(request, env), cors);
-    if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await handleCheckout(request, env), cors);
+    if (pathname === "/api/pay/checkout" && (request.method === "POST" || request.method === "GET"))
+    return withCors(await handleCheckout(request, env), cors);
     if (pathname === "/api/pay/plan" && request.method === "POST") return withCors(await handlePlan(request, env), cors);
     if (pathname === "/api/pay/return" && request.method === "GET") return withCors(await handleReturn(request, env), cors);
     if (pathname === "/api/pay/portal" && request.method === "POST") return withCors(await handlePortal(request, env), cors);

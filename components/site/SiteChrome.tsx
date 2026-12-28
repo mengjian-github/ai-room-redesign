@@ -4,7 +4,7 @@
 // applies: SiteHeader takes config: SiteConfig, paints config.brandLogo as
 // img.brand-logo, sets aria-current from usePathname (currentPath optional),
 import launch from "../../lib/site-config.json";
-import { VisitorMenu } from "./VisitorMenu";
+import { AccountArea } from "../AccountArea";
 // and SiteFooter renders config.footerGroups.
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -91,7 +91,7 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
           ))}
         </nav>
         <div className="rr-header-end">
-          {!(launch as {freeFirstLaunch?: {deferred?: string[]}}).freeFirstLaunch?.deferred?.includes("google_sign_in") && <VisitorMenu />}
+          {!(launch as {freeFirstLaunch?: {deferred?: string[]}}).freeFirstLaunch?.deferred?.includes("google_sign_in") && <AccountArea />}
           <Link
             href={editorHref}
             className="rr-cta-link"

@@ -55,17 +55,48 @@ export function defaultProvider(secretKey) {
     }
     return out;
   };
+  // The approved intro offer (pay.mjs sessionRequest.intro) is made Stripe's
+  // own way: a promotion code whose inline coupon discounts the first billing
+  // period to introAmountUsd, restricted to a customer's first purchase, so a
+  // buyer who cancels and returns does not get it again. The checkout session
+  // charges the regular price with this code applied.
+  const introParams = async (r) => {
+    if (!r.intro || !r.introAmountUsd || r.introAmountUsd >= r.amountUsd) return {};
+    const offCents = Math.round((r.amountUsd - r.introAmountUsd) * 100);
+    const promo = await post("/promotion_codes", {
+      "coupon[amount_off]": String(offCents),
+      "coupon[currency]": r.currency,
+      "coupon[duration]": "once",
+      "coupon[name]": `${r.planId} first period intro`,
+      "coupon[metadata][shipsite_project_id]": r.metadata.shipsite_project_id,
+      "coupon[metadata][shipsite_tier_id]": r.metadata.shipsite_tier_id,
+      "coupon[metadata][order_id]": r.metadata.order_id,
+      "restrictions[first_time_transaction]": "true",
+      "metadata[shipsite_project_id]": r.metadata.shipsite_project_id,
+      "metadata[shipsite_tier_id]": r.metadata.shipsite_tier_id,
+      "metadata[order_id]": r.metadata.order_id,
+    });
+    return { "discounts[0][promotion_code]": promo.id };
+  };
+  const checkoutSession = async (r) =>
+    post("/checkout/sessions", {
+      // One-time packs charge as payment, recurring plans as subscription.
+      mode: r.mode === "subscription" ? "subscription" : "payment",
+      success_url: r.successUrl,
+      cancel_url: r.cancelUrl,
+      ...lineItems(r),
+      ...(await introParams(r)),
+      ...metaParams(r),
+    });
   return {
     name: "stripe",
     async createCheckoutSession(r) {
-      return post("/checkout/sessions", {
-        // One-time packs charge as payment, recurring plans as subscription.
-        mode: r.mode === "subscription" ? "subscription" : "payment",
-        success_url: r.successUrl,
-        cancel_url: r.cancelUrl,
-        ...lineItems(r),
-        ...metaParams(r),
-      });
+      return checkoutSession(r);
+    },
+    // Subscriptions go through the same hosted checkout session; Stripe's
+    // subscription mode is set from r.mode above.
+    createSubscription(r) {
+      return checkoutSession(r);
     },
     async retrieveCheckoutSession(id) {
       const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}`, {

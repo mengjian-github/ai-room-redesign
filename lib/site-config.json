@@ -1155,9 +1155,9 @@
       "After Google sign-in and server verification of an active Restyle, Studio or 24-Hour Pass entitlement, turn one uploaded room photo and a chosen style into a downloadable AI-restyled room image; never spend a free generation."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1392,12 +1392,6 @@
   ],
   "footerNote": "Room Redesign AI is an independent site run by its owner and is not affiliated with any paint brand or AI provider. The free editor runs entirely on your device; AI restyling is a paid feature that sends your photo to the server only after you sign in and buy a plan.",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-WK2XXP9XX8",
     "clarity": "ztpumtosm6",

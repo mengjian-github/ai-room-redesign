@@ -80,13 +80,14 @@ function makeProvider() {
     async retrieveCheckoutSession(id) {
       return {
         id,
-        payment_status: "paid",
+        payment_status: provider.paymentStatus || "paid",
         metadata: { shipsite_project_id: provider.lastProject, order_id: id.replace(/^\w+_ord_/, "ord_") },
         amount_total: provider.lastAmount,
         currency: "usd",
         customer_details: { email: "buyer@example.test" },
       };
     },
+    paymentStatus: "paid",
     lastProject: "prj_4f5313d1-014",
     lastAmount: null,
   };
@@ -299,6 +300,68 @@ test("signed webhook grants once; replay, refund and isolation hold", async () =
   // Bad signature fails closed.
   const bad = await post(payload, sign(payload, "whsec_wrong"));
   assert.notEqual(bad.status, 200);
+});
+
+// ---------------------------------------------------------------------------
+// Unpaid, wrong-project and wrong-buyer cases fail closed
+// ---------------------------------------------------------------------------
+
+test("an unpaid but completed session is never granted", async () => {
+  const e = env();
+  const provider = makeProvider();
+  e._provider = provider;
+  provider.lastAmount = 799;
+  const first = await handleCheckout(req({ plan: "restyle", period: "month" }), e, { salesEnabled: true });
+  const { order_id } = JSON.parse(await first.text());
+  const cookie = first.headers.get("set-cookie") || "";
+  provider.paymentStatus = "unpaid"; // session complete, money not settled
+  const back = await handleReturn(
+    { url: `https://x.test/api/pay/return?order=${order_id}&session=sub_${order_id}`, headers: new Headers(cookie ? { cookie } : {}) },
+    e,
+    { salesEnabled: true }
+  );
+  const location = back.headers.get("location") || "";
+  assert.match(location, /checkout=pending/, "unpaid session does not claim success");
+  const grants = await e.DB.prepare("SELECT COUNT(*) AS n FROM user_entitlements").first();
+  assert.equal(grants.n, 0, "no grant for an unpaid session");
+});
+
+test("a return whose session belongs to another project is rejected", async () => {
+  const e = env();
+  const provider = makeProvider();
+  e._provider = provider;
+  provider.lastAmount = 799;
+  const first = await handleCheckout(req({ plan: "restyle", period: "month" }), e, { salesEnabled: true });
+  const { order_id } = JSON.parse(await first.text());
+  provider.lastProject = "prj_someone_else"; // provider session stamped with another project
+  const back = await handleReturn(
+    { url: `https://x.test/api/pay/return?order=${order_id}&session=sub_${order_id}`, headers: new Headers({}) },
+    e,
+    { salesEnabled: true }
+  );
+  assert.equal(back.status, 403);
+  const grants = await e.DB.prepare("SELECT COUNT(*) AS n FROM user_entitlements").first();
+  assert.equal(grants.n, 0);
+});
+
+test("entitlements stay bound to the paying session, not shared with guests", async () => {
+  const e = env();
+  const provider = makeProvider();
+  e._provider = provider;
+  provider.lastAmount = 799;
+  const first = await handleCheckout(req({ plan: "restyle", period: "month" }), e, { salesEnabled: true });
+  const { order_id } = JSON.parse(await first.text());
+  provider.lastProject = "prj_4f5313d1-014";
+  await handleReturn(
+    { url: `https://x.test/api/pay/return?order=${order_id}&session=sub_${order_id}`, headers: new Headers({}) },
+    e,
+    { salesEnabled: true }
+  );
+  const rows = await e.DB.prepare("SELECT user_id, guest_session_id, provider_order_id FROM user_entitlements").all();
+  const ent = rows.results?.[0] ?? {};
+  assert.ok(ent.guest_session_id || ent.user_id, "entitlement is bound to the buyer's own session");
+  const order = await e.DB.prepare("SELECT guest_session_id FROM orders_plans WHERE provider_order_id = ?").bind(ent.provider_order_id ?? order_id).first();
+  assert.equal(ent.guest_session_id, order?.guest_session_id, "grant binds to the session that paid, never a shared guest id");
 });
 
 // ---------------------------------------------------------------------------

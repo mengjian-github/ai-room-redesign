@@ -344,7 +344,9 @@ export async function fulfillStripeEvent(event, env) {
     case "checkout.session.completed": {
       // Never grant from a redirect: fulfillment happens only from this signed
       // path (and the bounded plan refresh re-verifies server-side).
-      if (data.payment_status !== "paid" && data.status !== "complete") break;
+      // A session can be complete but unpaid (async payment methods): require
+      // the settled payment status, not just a completed session.
+      if (data.payment_status !== "paid") break;
       if (!order) break; // unverifiable → no side effects
       const failures = verifyLiveEventBinding(env, data, order);
       if (mode === "live" && failures.length) {
@@ -590,19 +592,33 @@ export async function handleCheckout(request, env, deps = {}) {
   if (!db) return json({ error: "storage_missing" }, 503);
 
   // 4. Validate the request against the approved catalog — never invent a plan.
-  let body = null;
-  try {
-    body = await request.json();
-  } catch {
-    body = null;
+  //    The pricing page renders plain GET anchors
+  //    (/api/pay/checkout?plan=<tier id>, with <tier>-annual for the annual
+  //    period); a POST JSON body works the same way for programmatic calls.
+  let input = null;
+  if (request.method === "GET") {
+    const query = new URL(request.url).searchParams;
+    input = Object.fromEntries(
+      ["plan", "period", "intro"].map((k) => [k, query.get(k)]).filter(([, v]) => v !== null)
+    );
+  } else {
+    try {
+      input = await request.json();
+    } catch {
+      input = null;
+    }
   }
-  if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
+  if (!input || typeof input !== "object") return json({ error: "bad_request" }, 400);
 
-  const planId = String(body.plan || "").toLowerCase();
+  const rawPlan = String(input.plan || "").toLowerCase();
+  // <tier>-annual selects the annual period of the same tier (its own tier id
+  // for the data-product attribute and the provider metadata stays the bare one).
+  const annualSuffix = rawPlan.endsWith("-annual");
+  const planId = annualSuffix ? rawPlan.slice(0, -"-annual".length) : rawPlan;
   const tier = TIERS[planId];
   if (!tier) return json({ error: "unknown_plan" }, 400);
 
-  const period = String(body.period || (tier.mode === "payment" ? "one_time" : "month"));
+  const period = String(input.period || (annualSuffix ? "year" : tier.mode === "payment" ? "one_time" : "month"));
   if (!VALID_PERIODS.has(period)) return json({ error: "wrong_interval" }, 400);
   if (tier.mode === "payment" && period !== "one_time") return json({ error: "wrong_interval" }, 400);
   if (tier.mode === "subscription" && period === "one_time") return json({ error: "wrong_interval" }, 400);
@@ -627,7 +643,7 @@ export async function handleCheckout(request, env, deps = {}) {
     Number.isFinite(tier.introMonthly) &&
     tier.introMonthly > 0 &&
     tier.introMonthly < tier.monthly &&
-    Boolean(body.intro);
+    Boolean(input.intro !== "false" && input.intro !== false);
 
   const sessionRequest = {
     orderId,
@@ -740,8 +756,9 @@ export async function handleReturn(request, env, deps = {}) {
     return json({ error: "order_mismatch" }, 403);
   }
 
-  const paid = session.payment_status === "paid" || session.status === "complete";
-  if (!paid) {
+  // A session can be complete but unpaid (async payment methods). Grant only
+  // when Stripe itself reports the money settled.
+  if (session.payment_status !== "paid") {
     // Unsettled: nothing is granted; the buyer is sent back to pricing.
     return new Response(null, {
       status: 303,

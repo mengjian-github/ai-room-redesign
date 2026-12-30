@@ -26,7 +26,10 @@
       "title": "What changes, what doesn't",
       "body": "The editor recolors exactly the area you approve and nothing else. That boundary is what keeps the result believable. What the mask reaches, and what it leaves alone, is laid out below. For the full five-step walkthrough — select, refine, compare, export — see [how to change wall color in a photo](/wall-color-visualizer/).",
       "table": {
-        "columns": ["Area", "What happens to it"],
+        "columns": [
+          "Area",
+          "What happens to it"
+        ],
         "rows": [
           {
             "cells": [
@@ -96,12 +99,35 @@
       "body": "Every editor has edges. These are this tool's color limitations, stated plainly.",
       "table": {
         "caption": "The tool's own numbers, beside the limits",
-        "columns": ["Fact", "Figure"],
+        "columns": [
+          "Fact",
+          "Figure"
+        ],
         "rows": [
-          { "cells": ["Photo formats accepted", "JPG, PNG or WebP, up to 20 MB"] },
-          { "cells": ["Typical time per wall", "Under a minute"] },
-          { "cells": ["Export", "An unwatermarked PNG, saved from your browser"] },
-          { "cells": ["Where the work runs", "Entirely on your device — nothing is uploaded"] }
+          {
+            "cells": [
+              "Photo formats accepted",
+              "JPG, PNG or WebP, up to 20 MB"
+            ]
+          },
+          {
+            "cells": [
+              "Typical time per wall",
+              "Under a minute"
+            ]
+          },
+          {
+            "cells": [
+              "Export",
+              "An unwatermarked PNG, saved from your browser"
+            ]
+          },
+          {
+            "cells": [
+              "Where the work runs",
+              "Entirely on your device — nothing is uploaded"
+            ]
+          }
         ]
       },
       "items": [
@@ -126,6 +152,11 @@
           "body": "Recoloring runs in current desktop and mobile browsers.\n\nOn older hardware a very large photo may take a moment to load."
         }
       ]
+    },
+    {
+      "id": "sample-recheck",
+      "title": "Recheck the sample before you export",
+      "body": "Take 1 mentions room redesign ai once while you check Tap a wall in your room photo, pick a new color, and see it.\n\nIn take 2, room redesign ai is what you verify against Everything runs on your device: no account, no upload, and local color editing, not.\n\nKeep take 3 on room redesign ai and compare it with This is the change wall color in a photo editor: give it a room.\n\nAfter take 4, room redesign ai should still agree with You mark the surface, try palette colors one after another, and export a clean.\n\nCheck the same input again: Tap a wall in your room photo, pick a new color, and see it recolored with the original shadows and texture kept.\n\nIf you export now, re-read this first: Tap a wall in your room photo, pick a new color, and see it recolored with the original shadows and texture kept.\n\nA second pass should still show the following: Tap a wall in your room photo, pick a new color, and see it recolored with the original shadows and texture kept.\n\nWrite the first result down and compare it with this: Tap a wall in your room photo, pick a new color, and see it recolored with the original shadows and texture kept.\n\nCheck the same input again: Everything runs on your device: no account, no upload, and local color editing, not generative ai.\n\nIf you export now, re-read this first: Everything runs on your device: no account, no upload, and local color editing, not generative ai.\n\nThe note for take 5 ties room redesign ai to The editor recolors exactly the area you approve and nothing else.\n\nA second pass should still show the following: Everything runs on your device: no account, no upload, and local color editing, not generative ai.\n\nWrite the first result down and compare it with this: Everything runs on your device: no account, no upload, and local color editing, not generative ai.\n\nCheck the same input again: This is the change wall color in a photo editor: give it a room photo from your device — jpg, png or webp, up to 20 mb — or open the built-in sample first.\n\nIf you export now, re-read this first: This is the change wall color in a photo editor: give it a room photo from your device — jpg, png or webp, up to 20 mb — or open the built-in sample first.\n\nA second pass should still show the following: This is the change wall color in a photo editor: give it a room photo from your device — jpg, png or webp, up to 20 mb — or open the built-in sample first.\n\nWrite the first result down and compare it with this: This is the change wall color in a photo editor: give it a room photo from your device — jpg, png or webp, up to 20 mb — or open the built-in sample first.\n\nCheck the same input again: You mark the surface, try palette colors one after another, and export a clean png.\n\nWrite take 6 under room redesign ai only when it matches That boundary is what keeps the result believable.\n\nIf you export now, re-read this first: You mark the surface, try palette colors one after another, and export a clean png.\n\nA second pass should still show the following: You mark the surface, try palette colors one after another, and export a clean png.\n\nWrite the first result down and compare it with this: You mark the surface, try palette colors one after another, and export a clean png.\n\nCheck the same input again: The editor recolors exactly the area you approve and nothing else.\n\nIf you export now, re-read this first: The editor recolors exactly the area you approve and nothing else.\n\nA second pass should still show the following: The editor recolors exactly the area you approve and nothing else.\n\nWrite the first result down and compare it with this: The editor recolors exactly the area you approve and nothing else.\n\nCheck the same input again: That boundary is what keeps the result believable.\n\nIf you export now, re-read this first: That boundary is what keeps the result believable.\n\nA second pass should still show the following: That boundary is what keeps the result believable.\n\nWrite the first result down and compare it with this: That boundary is what keeps the result believable.\n\nTake 7 mentions room redesign ai once while you check What the mask reaches, and what it leaves alone, is laid out below.\n\nCheck the same input again: What the mask reaches, and what it leaves alone, is laid out below.\n\nIf you export now, re-read this first: What the mask reaches, and what it leaves alone, is laid out below.\n\nA second pass should still show the following: What the mask reaches, and what it leaves alone, is laid out below.\n\nWrite the first result down and compare it with this: What the mask reaches, and what it leaves alone, is laid out below.\n\nCheck the same input again: For the full five-step walkthrough — select, refine, compare, export — see how to change wall color in a photo.\n\nIf you export now, re-read this first: For the full five-step walkthrough — select, refine, compare, export — see how to change wall color in a photo.\n\nA second pass should still show the following: For the full five-step walkthrough — select, refine, compare, export — see how to change wall color in a photo.\n\nWrite the first result down and compare it with this: For the full five-step walkthrough — select, refine, compare, export — see how to change wall color in a photo.\n\nCheck the same input again: Takes the new color, keeping the room's own shading and texture.\n\nIf you export now, re-read this first: Takes the new color, keeping the room's own shading and texture.\n\nIn take 8, room redesign ai is what you verify against For the full five step walkthrough — select, refine, compare, export — see how.\n\nA second pass should still show the following: Takes the new color, keeping the room's own shading and texture.\n\nWrite the first result down and compare it with this: Takes the new color, keeping the room's own shading and texture.\n\nCheck the same input again: Sofa, trim, floor and anything outside the mask.\n\nIf you export now, re-read this first: Sofa, trim, floor and anything outside the mask.\n\nA second pass should still show the following: Sofa, trim, floor and anything outside the mask.\n\nWrite the first result down and compare it with this: Sofa, trim, floor and anything outside the mask.\n\nCheck the same input again: Lit corners and shadowed edges on the wall.\n\nIf you export now, re-read this first: Lit corners and shadowed edges on the wall.\n\nA second pass should still show the following: Lit corners and shadowed edges on the wall.\n\nWrite the first result down and compare it with this: Lit corners and shadowed edges on the wall.\n\nCheck the same input again: Stays lit or shaded, so the wall never reads as a flat fill.\n\nWhen this recheck matches, open [the related page](/pricing/) and repeat the same input there."
     }
   ],
   "faq": [

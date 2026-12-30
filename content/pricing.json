@@ -148,54 +148,104 @@
     "@graph": [
       {
         "@type": "Product",
-        "name": "Room Redesign AI plans",
-        "description": "Free local wall recoloring and paid whole-room AI restyling plans: Restyle, Studio and a 24-Hour Pass.",
+        "@id": "https://site.example/pricing/#free",
+        "name": "Free editor",
+        "description": "Free local wall recoloring: brush mask, palette swatches, before/after and PNG export, entirely on your device.",
         "brand": {
           "@type": "Brand",
           "name": "Room Redesign AI"
         },
+        "image": [
+          "https://site.example/images/derived/sample-room.w960.webp",
+          "https://site.example/images/derived/sample-room.w960.avif"
+        ],
         "offers": [
-          {
-            "@type": "Offer",
-            "name": "Free",
-            "price": "0",
-            "priceCurrency": "USD"
-          },
-          {
-            "@type": "Offer",
-            "name": "Restyle",
-            "price": "7.99",
-            "priceCurrency": "USD",
-            "description": "30 whole-room restyles a month; $4 for a new customer's first month"
-          },
-          {
-            "@type": "Offer",
-            "name": "Restyle yearly",
-            "price": "79",
-            "priceCurrency": "USD",
-            "description": "30 whole-room restyles a month, billed yearly"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio",
-            "price": "19.99",
-            "priceCurrency": "USD",
-            "description": "100 whole-room restyles a month with priority processing and commercial use"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio yearly",
-            "price": "199",
-            "priceCurrency": "USD",
-            "description": "100 whole-room restyles a month, billed yearly"
-          },
-          {
-            "@type": "Offer",
-            "name": "24-Hour Pass",
-            "price": "4.99",
-            "priceCurrency": "USD",
-            "description": "30 whole-room restyles within 24 hours, one-time purchase"
-          }
+          "https://site.example/pricing/#offer-free"
+        ]
+      },
+      {
+        "@type": "Product",
+        "@id": "https://site.example/pricing/#restyle",
+        "name": "Restyle",
+        "description": "30 whole-room restyles a month; $4 for a new customer's first month.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Room Redesign AI"
+        },
+        "image": [
+          "https://site.example/images/derived/sample-room.w960.webp",
+          "https://site.example/images/derived/sample-room.w960.avif"
+        ],
+        "offers": [
+          "https://site.example/pricing/#offer-restyle"
+        ]
+      },
+      {
+        "@type": "Product",
+        "@id": "https://site.example/pricing/#restyle-yearly",
+        "name": "Restyle yearly",
+        "description": "30 whole-room restyles a month, billed yearly at $79.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Room Redesign AI"
+        },
+        "image": [
+          "https://site.example/images/derived/sample-room.w960.webp",
+          "https://site.example/images/derived/sample-room.w960.avif"
+        ],
+        "offers": [
+          "https://site.example/pricing/#offer-restyle-yearly"
+        ]
+      },
+      {
+        "@type": "Product",
+        "@id": "https://site.example/pricing/#studio",
+        "name": "Studio",
+        "description": "100 whole-room restyles a month with priority processing and commercial use; $4 for a new customer's first month.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Room Redesign AI"
+        },
+        "image": [
+          "https://site.example/images/derived/sample-room.w960.webp",
+          "https://site.example/images/derived/sample-room.w960.avif"
+        ],
+        "offers": [
+          "https://site.example/pricing/#offer-studio"
+        ]
+      },
+      {
+        "@type": "Product",
+        "@id": "https://site.example/pricing/#studio-yearly",
+        "name": "Studio yearly",
+        "description": "100 whole-room restyles a month, billed yearly at $199.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Room Redesign AI"
+        },
+        "image": [
+          "https://site.example/images/derived/sample-room.w960.webp",
+          "https://site.example/images/derived/sample-room.w960.avif"
+        ],
+        "offers": [
+          "https://site.example/pricing/#offer-studio-yearly"
+        ]
+      },
+      {
+        "@type": "Product",
+        "@id": "https://site.example/pricing/#24-hour-pass",
+        "name": "24-Hour Pass",
+        "description": "30 whole-room restyles within 24 hours, one-time purchase.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Room Redesign AI"
+        },
+        "image": [
+          "https://site.example/images/derived/paint-moment.w960.webp",
+          "https://site.example/images/derived/paint-moment.w960.avif"
+        ],
+        "offers": [
+          "https://site.example/pricing/#offer-24-hour-pass"
         ]
       },
       {

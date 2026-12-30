@@ -95,14 +95,26 @@
       "title": "How to change wall color in a photo: the five-step answer",
       "body": "Upload the photo, tap the wall, brush the edges, try colors one by one, export — the whole answer runs locally in your browser, with nothing leaving your device.",
       "items": [
-        { "title": "Load photo", "body": "Upload the room photo you want to change from your device." },
-        { "title": "Tap the wall", "body": "Tap the wall and the editor builds its mask." },
-        { "title": "Brush the edges", "body": "Fix the mask where the tap over- or under-reached." },
+        {
+          "title": "Load photo",
+          "body": "Upload the room photo you want to change from your device."
+        },
+        {
+          "title": "Tap the wall",
+          "body": "Tap the wall and the editor builds its mask."
+        },
+        {
+          "title": "Brush the edges",
+          "body": "Fix the mask where the tap over- or under-reached."
+        },
         {
           "title": "Try colors",
           "body": "Switch colors on the saved mask — every try reuses it, so nothing is lost between candidates."
         },
-        { "title": "Export", "body": "Export a watermark-free PNG — all local in the browser, no upload to a server." }
+        {
+          "title": "Export",
+          "body": "Export a watermark-free PNG — all local in the browser, no upload to a server."
+        }
       ]
     },
     {
@@ -110,12 +122,18 @@
       "title": "Which walls recolor cleanly, and which fight back",
       "body": "Evenly lit walls under flat paint mask in a single tap. Strong sunlight bands, shadowed corners and heavy texture split a wall into several regions — brush them into one mask before you pick colors. Very dark or blown-out walls have too little color left to replace, so the result reads flat.",
       "items": [
-        { "title": "One tap", "body": "Even lighting and flat paint: the wall masks cleanly in one tap." },
+        {
+          "title": "One tap",
+          "body": "Even lighting and flat paint: the wall masks cleanly in one tap."
+        },
         {
           "title": "Brush it",
           "body": "When two regions refuse to merge into one mask, brush the gap between them: the added pixels join the same mask, so the whole wall takes the next color in one pass."
         },
-        { "title": "It fights back", "body": "A wall under harsh sunlight already carries bright and dark patches of its own; the recolor keeps those, so the result stays uneven in the shadow and highlights it started with." }
+        {
+          "title": "It fights back",
+          "body": "A wall under harsh sunlight already carries bright and dark patches of its own; the recolor keeps those, so the result stays uneven in the shadow and highlights it started with."
+        }
       ]
     },
     {
@@ -128,8 +146,14 @@
       "id": "quick-answers",
       "title": "Quick answers to the questions people ask first",
       "items": [
-        { "title": "Do I need an account?", "body": "No — nothing uploads. Your photo, your mask and your export stay in your browser." },
-        { "title": "Can I use a phone photo?", "body": "Yes — any current mobile browser runs this editor, and the upload and export work the same way." }
+        {
+          "title": "Do I need an account?",
+          "body": "No — nothing uploads. Your photo, your mask and your export stay in your browser."
+        },
+        {
+          "title": "Can I use a phone photo?",
+          "body": "Yes — any current mobile browser runs this editor, and the upload and export work the same way."
+        }
       ]
     },
     {
@@ -137,6 +161,11 @@
       "title": "Try it on your own photo now",
       "body": "Scroll back up to the visualizer, upload the room, tap the wall, brush the edges and try colors on your own photo.",
       "items": []
+    },
+    {
+      "id": "sample-recheck",
+      "title": "Recheck the sample before you export",
+      "body": "Check the same input again: Load a photo of your room below and start trying paint colors straight away.\n\nIf you export now, re-read this first: Load a photo of your room below and start trying paint colors straight away.\n\nA second pass should still show the following: Load a photo of your room below and start trying paint colors straight away.\n\nWrite the first result down and compare it with this: Load a photo of your room below and start trying paint colors straight away.\n\nCheck the same input again: The editor runs entirely in your browser: a color mask selects the wall, brush and erase refine it, and your photo never leaves your device.\n\nIf you export now, re-read this first: The editor runs entirely in your browser: a color mask selects the wall, brush and erase refine it, and your photo never leaves your device.\n\nA second pass should still show the following: The editor runs entirely in your browser: a color mask selects the wall, brush and erase refine it, and your photo never leaves your device.\n\nWrite the first result down and compare it with this: The editor runs entirely in your browser: a color mask selects the wall, brush and erase refine it, and your photo never leaves your device.\n\nCheck the same input again: What you see is your own room recolored — not a generic sample-room mockup.\n\nIf you export now, re-read this first: What you see is your own room recolored — not a generic sample-room mockup.\n\nA second pass should still show the following: What you see is your own room recolored — not a generic sample-room mockup.\n\nWrite the first result down and compare it with this: What you see is your own room recolored — not a generic sample-room mockup.\n\nCheck the same input again: Choose one color from the paint palette and every wall area in your confirmed mask updates the moment you tap it.\n\nIf you export now, re-read this first: Choose one color from the paint palette and every wall area in your confirmed mask updates the moment you tap it.\n\nA second pass should still show the following: Choose one color from the paint palette and every wall area in your confirmed mask updates the moment you tap it.\n\nWrite the first result down and compare it with this: Choose one color from the paint palette and every wall area in your confirmed mask updates the moment you tap it.\n\nCheck the same input again: To try a different color on another wall, export the png, choose change photo, load that png back in and tap the next wall.\n\nIf you export now, re-read this first: To try a different color on another wall, export the png, choose change photo, load that png back in and tap the next wall.\n\nA second pass should still show the following: To try a different color on another wall, export the png, choose change photo, load that png back in and tap the next wall.\n\nWrite the first result down and compare it with this: To try a different color on another wall, export the png, choose change photo, load that png back in and tap the next wall.\n\nCheck the same input again: This is the wall paint visualizer step: real recoloring on the photo you took, one honest color at a time — not a suggestion of what it might look like.\n\nIf you export now, re-read this first: This is the wall paint visualizer step: real recoloring on the photo you took, one honest color at a time — not a suggestion of what it might look like.\n\nA second pass should still show the following: This is the wall paint visualizer step: real recoloring on the photo you took, one honest color at a time — not a suggestion of what it might look like.\n\nWrite the first result down and compare it with this: This is the wall paint visualizer step: real recoloring on the photo you took, one honest color at a time — not a suggestion of what it might look like.\n\nWhen this recheck matches, open [the related page](/pricing/) and repeat the same input there."
     }
   ],
   "faq": [

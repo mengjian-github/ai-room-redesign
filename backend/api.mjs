@@ -274,9 +274,9 @@ import { handleWebhook, handleCheckout, handlePlan, handlePayStatus } from "./pa
 export async function handleApi(request, env, ctx) {
   const { pathname } = new URL(request.url);
   if (pathname === "/api/auth/me" && request.method === "GET") return handleAuthMe(request, env);
-    if (pathname === "/api/auth/logout" && (request.method === "POST" || request.method === "GET"))
-      return handleAuthLogout(request, env);
-    if (pathname.startsWith('/api/auth/')) return visitor(request, env);
+  if (pathname === "/api/auth/logout" && (request.method === "POST" || request.method === "GET"))
+    return handleAuthLogout(request, env);
+  if (pathname.startsWith('/api/auth/')) return visitor(request, env);
   const cors = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -295,8 +295,6 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/pay/webhook" && request.method === "POST") return withCors(await handleWebhook(request, env), cors);
     if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await handleCheckout(request, env), cors);
     if (pathname === "/api/pay/plan" && request.method === "POST") return withCors(await handlePlan(request, env), cors);
-    if (pathname === "/api/pay/return" && request.method === "GET") return withCors(await handleReturn(request, env), cors);
-    if (pathname === "/api/pay/portal" && request.method === "POST") return withCors(await handlePortal(request, env), cors);
     return json({ error: "not_found" }, 404, cors);
   } catch (err) {
     console.error("api_error", pathname, err?.message);

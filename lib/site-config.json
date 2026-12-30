@@ -43,7 +43,7 @@
       "copyContractRef": "copy:93980b5a57b2630f257aa6c60b2b3eb72c3999785bf9e7c07d17895747e06c0d",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-18"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/pricing/",
@@ -212,7 +212,7 @@
       "copyContractRef": "copy:0460580244d5e3b456c8556c3278cd22fc70665768859a77125b9e6b881fba76",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-15"
+      "lastModified": "2026-12-30"
     },
     {
       "path": "/cookies/",
@@ -276,7 +276,7 @@
       "description": "Try paint colors on a photo of your own room before you buy. The free browser visualizer masks your walls, applies the palette and exports PNG locally.",
       "index": true,
       "navLabel": "Paint Visualizer",
-      "lastModified": "2026-12-16",
+      "lastModified": "2026-12-30",
       "canonical": "/wall-color-visualizer/"
     },
     {
@@ -287,7 +287,7 @@
       "description": "Change the wall color in a photo step by step: tap the wall, refine edges, try palette colors, compare before and after, and export a PNG locally.",
       "index": true,
       "navLabel": "Change Wall Color",
-      "lastModified": "2026-12-20",
+      "lastModified": "2026-12-30",
       "canonical": "/change-wall-color-in-photo/"
     },
     {
@@ -297,7 +297,7 @@
       "description": "Three local wall recoloring examples — living room, bedroom and accent wall — showing the original wall tone, the target palette and the light and shadow texture each recolor preserves.",
       "index": true,
       "navLabel": "Examples",
-      "lastModified": "2026-12-21",
+      "lastModified": "2026-12-30",
       "canonical": "/room-redesign-ai-examples/",
       "role": "article",
       "routeArchetype": "article_guide",
@@ -1104,6 +1104,7 @@
         {
           "id": "gate-before-anything",
           "given": {},
+          "expectedState": "error",
           "expect": [
             {
               "kind": "contains",

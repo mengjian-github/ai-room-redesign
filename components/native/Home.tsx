@@ -9,6 +9,7 @@ import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, LastUpdated } from "./Site";
 import { MaskDiagram } from "./Diagrams";
 import WallRecolor from "./WallRecolor";
+import RestyleGateFields from "./RestyleGateFields";
 
 const SAMPLE_ROOM = "/images/sample-room.png";
 
@@ -36,6 +37,24 @@ export default function Home({ content }: NativeRouteProps) {
           <WallRecolor strings={t} sampleSrc={SAMPLE_ROOM} />
         </section>
       ) : null}
+      <section
+        className="rr-soon-panel rr-home-restyle-status"
+        aria-label="AI room restyling availability"
+        data-capability="ai-room-restyling"
+        data-operation="image-generation"
+        data-state="soon"
+      >
+        <strong className="rr-status">AI room restyling is coming soon.</strong>
+        <p>
+          Full-room generation is not yet available. The free editor on this page
+          recolors the wall you select; it does not replace furniture or change
+          the room layout.
+        </p>
+        <RestyleGateFields sampleSrc={SAMPLE_ROOM} />
+        <Link href="/ai-room-restyling/" className="rr-button">
+          Read about AI room restyling
+        </Link>
+      </section>
       <Sections sections={rest} visuals={{ scope: <MaskDiagram /> }} />
       <FaqBlock faq={content.faq} />
       <LastUpdated />

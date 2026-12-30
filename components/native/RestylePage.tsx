@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Section, Closing } from "@/components/Layout";
 import type { NativeRouteProps } from "./registry";
 import { PageShell, Sections, FaqBlock, paras, LastUpdated } from "./Site";
+import RestyleGateFields from "./RestyleGateFields";
 
 export default function RestylePage({ content }: NativeRouteProps) {
   const tool = content.sections.find((s) => s.id === "tool");
@@ -16,7 +17,13 @@ export default function RestylePage({ content }: NativeRouteProps) {
     <PageShell>
       <Section id="top" level={1} title={content.h1}>
         {tool ? (
-          <div className="rr-soon-panel" id="tool" data-state="soon">
+          <div
+        className="rr-soon-panel"
+        id="tool"
+        data-capability="ai-room-restyling"
+        data-operation="image-generation"
+        data-state="soon"
+      >
             <strong className="rr-status">Full-room generation is not yet available.</strong>
             <div className="rr-soon-groups">
               <div className="rr-soon-group">
@@ -35,6 +42,7 @@ export default function RestylePage({ content }: NativeRouteProps) {
             <p>Compare the green wall with the beige original, then export the recolored photo as a PNG. <Link href="/wall-color-visualizer/">See how it works</Link>.</p>
               </div>
             </div>
+          <RestyleGateFields sampleSrc="/images/sample-room.png" />
           </div>
         ) : null}
         <details className="rr-service-info">

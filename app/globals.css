@@ -696,6 +696,30 @@ main .rr-soon-panel .rr-button { width:fit-content; max-width:100%; white-space:
   .rr-tool-band:has(+ .rr-sample) #wall-recolor .ss-drop { padding-block:22px 14px; }
 }
 
+/* ── Restyling launch gate ──────────────────────────────────────────────
+   The declared photo/style inputs remain usable and local while generation
+   is unavailable. They share the site's control sizes and wrapping actions. */
+.rr-restyle-gate { display: grid; gap: 14px; inline-size: 100%; }
+.rr-restyle-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rr-restyle-fields label { display: grid; gap: 7px; font-weight: 650; }
+.rr-restyle-fields :is(input, select) {
+  inline-size: 100%; min-inline-size: 0; min-height: 46px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
+  font: inherit; font-weight: 400;
+}
+.rr-restyle-fields input[type="file"] { padding: 6px; }
+.rr-restyle-fields input[type="file"]::file-selector-button {
+  min-height: 32px; margin-inline-end: 10px; border: 0; border-radius: 7px;
+  background: var(--surface-alt); color: var(--ink); font: inherit; cursor: pointer;
+}
+.rr-restyle-selection, .rr-restyle-availability { margin: 0; }
+.rr-restyle-gate .rr-button { min-height: 46px; }
+.rr-restyle-gate .rr-button:disabled { cursor: not-allowed; opacity: .62; }
+@media (max-width: 600px) {
+  .rr-restyle-fields { grid-template-columns: minmax(0, 1fr); }
+  .rr-restyle-gate .rr-button { inline-size: 100%; }
+}
+
 /* ── Guide layout repair (owner-requested, scoped) ────────────────────────
    /ai-room-restyling/ hero (#top): head and body span the container's full
    reading grid instead of the narrow measure column, the body reads as one

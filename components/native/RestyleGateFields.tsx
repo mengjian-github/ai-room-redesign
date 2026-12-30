@@ -123,7 +123,7 @@ export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) 
         {photoName ? `Selected on this device: ${photoName}` : "No room photo selected."} {sampleState}
       </p>
       <div className="rr-button-row">
-        <button type="button" className="rr-button" data-shipsite-example onClick={loadSample}>
+        <button type="button" className="rr-text-action" data-shipsite-example onClick={loadSample}>
           Try a sample room
         </button>
         <button

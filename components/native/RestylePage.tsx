@@ -25,7 +25,7 @@ export default function RestylePage({ content }: NativeRouteProps) {
             <p>You can try new wall colors for free. If you want an AI room redesign from photo uploads that replaces your furniture or changes the layout, this editor won’t do that.</p>
             <p>Open a photo of your living room in the browser. Select the beige wall behind your gray sofa, then try a few paint colors.</p>
             <div className="rr-button-row">
-              <Link href="/#tool" className="rr-button rr-button-primary">
+              <Link href="/#tool" className="rr-text-action">
                 Open the free wall color editor
               </Link>
             </div>

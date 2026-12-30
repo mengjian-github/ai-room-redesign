@@ -700,6 +700,8 @@ main .rr-soon-panel .rr-button { width:fit-content; max-width:100%; white-space:
    The declared photo/style inputs remain usable and local while generation
    is unavailable. They share the site's control sizes and wrapping actions. */
 .rr-restyle-gate { display: grid; gap: 14px; inline-size: 100%; }
+.rr-text-action { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; inline-size: fit-content; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rr-text-action:hover { color: var(--ink); }
 .rr-restyle-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .rr-restyle-fields label { display: grid; gap: 7px; font-weight: 650; }
 .rr-restyle-fields :is(input, select) {

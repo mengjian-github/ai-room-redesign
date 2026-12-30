@@ -3,18 +3,35 @@
 import { useRef, useState } from "react";
 
 const STYLES = ["Modern", "Scandinavian", "Japandi", "Boho", "Industrial", "Mid-century modern"];
+const PAID_PLANS = new Set(["restyle", "restyle-annual", "studio", "studio-annual", "day-pass"]);
+
+type GateState = "idle" | "checking" | "error";
+
+function hasPaidEntitlement(account: unknown): boolean {
+  if (!account || typeof account !== "object") return false;
+  const data = account as Record<string, unknown>;
+  return data.signedIn === true
+    && data.subscription === true
+    && typeof data.plan === "string"
+    && PAID_PLANS.has(data.plan);
+}
 
 /**
  * The declared restyling surface stays inspectable during the free-first
- * launch. Photos remain local: selecting one never uploads it, and the
- * unavailable generation action is explicitly disabled rather than pretending
- * to run a paid service.
+ * launch. Photos remain local until a signed-in paid entitlement is verified.
+ * The gate never reports a generation that the unavailable service did not run.
  */
 export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) {
   const photoRef = useRef<HTMLInputElement>(null);
   const [photoName, setPhotoName] = useState("");
   const [style, setStyle] = useState("modern");
   const [sampleState, setSampleState] = useState("");
+  const [sampleGateState, setSampleGateState] = useState<GateState>("idle");
+  const [gateMessage, setGateMessage] = useState(
+    "Sign in with Google and an active Restyle, Studio or 24-Hour Pass plan to use AI room restyling when it becomes available. Your photo stays on this device.",
+  );
+
+  const selectedStyle = STYLES.find((item) => item.toLowerCase() === style) ?? style;
 
   async function loadSample() {
     setSampleState("Loading the sample room…");
@@ -34,8 +51,38 @@ export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) 
     }
   }
 
+  async function checkRestyleGate() {
+    setSampleGateState("checking");
+    setGateMessage("Checking your sign-in and plan entitlement…");
+
+    let entitled = false;
+    try {
+      const response = await fetch("/api/auth/me", {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+        cache: "no-store",
+      });
+      entitled = response.ok && hasPaidEntitlement(await response.json());
+    } catch {
+      entitled = false;
+    }
+
+    if (!entitled) {
+      setSampleGateState("error");
+      setGateMessage(
+        `Sign in with Google and an active Restyle, Studio or 24-Hour Pass plan to restyle this room in ${selectedStyle} style. Your photo stays on this device.`,
+      );
+      return;
+    }
+
+    setSampleGateState("error");
+    setGateMessage(
+      `Your paid entitlement is verified, but full-room generation is not yet available. No ${selectedStyle} restyle was generated, and your photo stays on this device.`,
+    );
+  }
+
   return (
-    <div className="rr-restyle-gate">
+    <div className="rr-restyle-gate" data-state={sampleGateState}>
       <div className="rr-restyle-fields" role="group" aria-label="AI room restyling inputs">
         <label htmlFor="restyle-photo">
           Room photo
@@ -77,16 +124,22 @@ export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) 
         <button
           type="button"
           className="rr-button rr-button-primary"
-          disabled
-          data-tool-blocker="payments_not_ready"
+          data-jtbd-action="restyle-gate"
           aria-describedby="restyle-availability"
+          disabled={sampleGateState === "checking"}
+          onClick={checkRestyleGate}
         >
-          Generate restyled room
+          {sampleGateState === "checking" ? "Checking plan…" : "Generate restyled room"}
         </button>
       </div>
       <small data-shipsite-example-credit>Sample room provided with this site.</small>
-      <p id="restyle-availability" className="rr-restyle-availability">
-        Generation is coming soon. Your photo stays on this device; no account or payment is required to use the free wall color editor.
+      <p
+        id="restyle-availability"
+        className="rr-restyle-availability"
+        data-tool-output
+        aria-live="polite"
+      >
+        {gateMessage}
       </p>
     </div>
   );

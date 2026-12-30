@@ -22,7 +22,6 @@ export default function RestylePage({ content }: NativeRouteProps) {
         id="tool"
         data-capability="ai-room-restyling"
         data-operation="image-generation"
-        data-state="soon"
       >
             <strong className="rr-status">Full-room generation is not yet available.</strong>
             <div className="rr-soon-groups">

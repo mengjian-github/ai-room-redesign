@@ -42,7 +42,6 @@ export default function Home({ content }: NativeRouteProps) {
         aria-label="AI room restyling availability"
         data-capability="ai-room-restyling"
         data-operation="image-generation"
-        data-state="soon"
       >
         <strong className="rr-status">AI room restyling is coming soon.</strong>
         <p>

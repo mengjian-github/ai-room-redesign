@@ -82,7 +82,12 @@ export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) 
   }
 
   return (
-    <div className="rr-restyle-gate" data-state={sampleGateState}>
+    <div
+      className="rr-restyle-gate"
+      data-capability="ai-room-restyling"
+      data-operation="image-generation"
+      data-state={sampleGateState}
+    >
       <div className="rr-restyle-fields" role="group" aria-label="AI room restyling inputs">
         <label htmlFor="restyle-photo">
           Room photo
@@ -137,6 +142,7 @@ export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) 
         id="restyle-availability"
         className="rr-restyle-availability"
         data-tool-output
+        data-state={sampleGateState === "error" ? "result" : sampleGateState}
         aria-live="polite"
       >
         {gateMessage}

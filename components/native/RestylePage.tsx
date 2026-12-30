@@ -17,12 +17,7 @@ export default function RestylePage({ content }: NativeRouteProps) {
     <PageShell>
       <Section id="top" level={1} title={content.h1}>
         {tool ? (
-          <div
-        className="rr-soon-panel"
-        id="tool"
-        data-capability="ai-room-restyling"
-        data-operation="image-generation"
-      >
+          <div className="rr-soon-panel" id="tool">
             <strong className="rr-status">Full-room generation is not yet available.</strong>
             <div className="rr-soon-groups">
               <div className="rr-soon-group">

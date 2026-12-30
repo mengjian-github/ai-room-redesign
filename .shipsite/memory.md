@@ -25,7 +25,7 @@ _(none yet)_
 _(none yet)_
 
 ## Open issues
-_(none yet)_
+- 2026-12-30 · QA keeps finding: route-1:jtbd-e2e-failed:file-transform,image-generation:ai-room-restyling:sample:gate-before-anything:tool_primary_action_no_terminal_state: after clicking this surface's primary action its data-state s — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_05c6b326-495)
 
 ## Lessons
 - 2026-12-16 · Testing dist/ with a static server (npx serve) shows a 404 for POST /api/_site/events — that is the analytics kit's Worker-only route (backend/api.mjs handleEvent), not a site defect; verify /api routes against the Worke — why: Repair run strat-2026-12-16: two console 404s per load on static serve traced to this route; the Worker implements it and backend probes pass. (from run_6a2738a5-689)

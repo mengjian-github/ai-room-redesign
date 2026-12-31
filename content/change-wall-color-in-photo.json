@@ -2,7 +2,7 @@
   "title": "Change Wall Color in a Photo: Step-by-Step Guide",
   "description": "Change the wall color in a photo step by step: tap the wall, refine edges, try palette colors, compare before and after, and export a PNG locally.",
   "h1": "How to change wall color in a photo",
-  "heroText": "Change a wall color in your room photo right here on this page. Load a JPG, PNG or WebP photo from your device — or open the sample room — tap the wall to select it, pick a paint palette color, then export the result. Every step runs locally in your browser: your photo is never uploaded, the recolor keeps the wall's own shadows and texture, and the PNG you export is watermark-free.",
+  "heroText": "Follow the steps below in the [free editor](/#tool). Load a photo, tap the wall, refine the selection, compare colors and save a PNG.",
   "ctas": [],
   "sections": [
     {
@@ -84,7 +84,7 @@
     {
       "id": "export-and-troubleshoot",
       "title": "Export and troubleshoot",
-      "body": "When a color wins, export an unwatermarked PNG straight from the browser — no account, no waiting, the file lands on your device. If any step fought back, one of these fixes usually settles it.",
+      "body": "Export a clean PNG from your browser. Keep the tab open while the editor prepares the file. Check Downloads when you see the saved message.",
       "items": [
         {
           "title": "Busy patterns or low contrast resist the tap",
@@ -96,7 +96,7 @@
         },
         {
           "title": "Photo over the size limit",
-          "body": "Photos above 20 MB will not load. Crop the photo to the room, or export it at a lower resolution in your phone's gallery app, then load it back in."
+          "body": "The editor rejects files over 50 MB. Crop an oversized photo or save a smaller copy, then choose the new file. Use JPG, PNG or WebP."
         },
         {
           "title": "The wall and the ceiling are the same color",
@@ -123,23 +123,23 @@
     {
       "id": "scope",
       "title": "What this page changes — and what it doesn't",
-      "body": "This page changes wall color only. Furniture, layout and light stay exactly as photographed; the editor recolors pixels within your mask and invents nothing. If you want a whole-room restyle — different furniture, a new look for the space — that is a separate, paid service on the [AI room restyling](/ai-room-restyling/) page. For a free-flowing color-exploration session rather than a step-by-step recolor, the [wall color visualizer](/wall-color-visualizer/) opens the same editor set up for trying many colors at once. To see the same local recolor on three real rooms before you start, the [wall recoloring examples](/room-redesign-ai-examples/) show the original wall tone, the target palette and the preserved light and shadow on each. And when you are ready to weigh free editing against paid restyling, [pricing](/pricing/) lays out the difference."
+      "body": "The [wall color visualizer](/wall-color-visualizer/) changes the selected paint. Furniture, layout and lighting stay in place. Full-room generation is unavailable. The [AI room restyling](/ai-room-restyling/) page explains that distinction. Explore three [wall recoloring examples](/room-redesign-ai-examples/) before choosing your own test. The [plans page](/pricing/) lists the service options."
     },
     {
       "id": "try-it-now",
       "title": "Try your photo now",
-      "body": "The editor at the top of this page is ready: choose a photo from your device or open the sample room, tap the wall, refine the edges, and work through the palette until a color wins. Still comparing shades? The [change wall color in photo](/wall-color-visualizer/) visualizer opens the same editor set up for trying many colors at once."
+      "body": "Follow Open the editor to load a photo or try the sample room. Tap one plain patch, try a swatch and check its edges. You can also change wall color in photo previews with the [paint visualizer](/wall-color-visualizer/)."
     },
     {
       "id": "sample-recheck",
-      "title": "Recheck the sample before you export",
-      "body": "Take 1 mentions change wall color in photo once while you check Change a wall color in your room photo right here on this page.\n\nIn take 2, change wall color in photo is what you verify against Load a jpg, png or webp photo from your device — or open the.\n\nKeep take 3 on change wall color in photo and compare it with Every step runs locally in your browser: your photo is never uploaded, the recolor.\n\nAfter take 4, change wall color in photo should still agree with One tap builds the color mask over the connected area of similar color —.\n\nCheck the same input again: Change a wall color in your room photo right here on this page.\n\nIf you export now, re-read this first: Change a wall color in your room photo right here on this page.\n\nA second pass should still show the following: Change a wall color in your room photo right here on this page.\n\nWrite the first result down and compare it with this: Change a wall color in your room photo right here on this page.\n\nCheck the same input again: Load a jpg, png or webp photo from your device — or open the sample room — tap the wall to select it, pick a paint palette color, then export the result.\n\nIf you export now, re-read this first: Load a jpg, png or webp photo from your device — or open the sample room — tap the wall to select it, pick a paint palette color, then export the result.\n\nA second pass should still show the following: Load a jpg, png or webp photo from your device — or open the sample room — tap the wall to select it, pick a paint palette color, then export the result.\n\nWhen this recheck matches, open [the related page](/pricing/) and repeat the same input there."
+      "title": "A test for a wall with a bright window",
+      "body": "If you searched for “change wall color in photo” because a dark corner stayed beige, begin with the sample room in the [free editor](/#tool). The wall straight ahead has a patch of sunlight and two sharp bands of light near the floor. Choose Sage Green. Touch a quiet area above the bands, a little to the right of the middle. Leave the side wall alone for now.\n\nMove the comparison control slowly. A shadow should still look darker than the area above it. The useful question is whether the color changes as you move past that shadow. If the shade changes but the light and dark shapes stay in place, the photograph is doing its job. If a patch stays the old beige, add the missing part of the wall.\n\nTry a deliberate mistake before you work on a personal picture. Choose Deep Teal, select Erase and touch the middle of the painted patch. The spot you touched should show the old paint. Undo that move. Our saved file returned to the same image we had before using Erase. If the next tap removes paint again, switch from Erase back to Add before continuing.\n\nSuppose a client hands you a brief that reads “Change wall color in photo, leave ceiling white.” Inspect the line where the two meet. Dragging across that line can put paint where a tap would have stopped. Remove any spill with a small brush and a short stroke. Stand back and look for a thin band of the old color. If you find one, add paint just inside it. The corner should keep the small shadow that tells you where the wall ends.\n\nCreate a folder called “Change Wall Color in Photo” and keep the original photograph there. Put the first PNG beside it and open both files at the same scale. In the sample, a good check is the white trim below the back wall. The trim should stay white as you switch from Sage Green to Deep Teal. If the trim changes, you have found a selection problem that another swatch will not solve.\n\nTo finish the comparison, pull the handle to Before and save another PNG. You will see the original in the browser, but the saved file contains the recolored wall. That difference explains a common surprise when you change wall color in photo previews and then share the download. If someone asks to see both versions, send the original separately or show the two pictures side by side on your device.\n\nGive the file one more look on the screen you plan to share it on. A phone can make the preview feel complete because a brush mark occupies only a few pixels. Open the saved file at full size and check one corner, one patch of direct light and one narrow gap behind furniture. Return to the open editor for corrections before you switch to another photo."
     }
   ],
   "faq": [
     {
       "question": "Which photo formats are supported?",
-      "answer": "JPG, PNG and WebP, up to 20 MB per photo. Exports come out as a watermark-free PNG."
+      "answer": "JPG, PNG and WebP up to 50 MB per photo. Save the edited result as a PNG."
     },
     {
       "question": "Do I need an account?",
@@ -151,11 +151,11 @@
     },
     {
       "question": "Does it change my furniture or layout?",
-      "answer": "No. Only the color of the area inside your confirmed mask changes. Before you export, flip the before/after slider: the original stays visible beside the recolor, so anything that moved or changed shows immediately. Whole-room changes are the separate paid restyling service."
+      "answer": "No. The editor colors your selection. Erase any overlap onto furniture. Full-room generation is currently unavailable."
     },
     {
       "question": "Can I recolor a second wall in the same photo?",
-      "answer": "Yes. Erase the first wall from the mask, tap the second wall to build a fresh selection and apply another palette color to it. Each export is its own PNG, so you can keep one file per wall and compare them side by side."
+      "answer": "Yes. Use Add to include another wall in the same color. For two colors, export the first result, open that file and tap the second wall."
     }
   ]
 }

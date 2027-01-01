@@ -25,6 +25,8 @@ _(none yet)_
 _(none yet)_
 
 ## Open issues
+- 2027-01-01 · Intro-pricing checkout is broken: GET /api/pay/checkout?plan=restyle&period=month returns 502 provider_error on ver_52bb36df-693, while plan=studio and restyle with intro=0 redirect to Stripe fine. Cause in backend/provi — why: Blocks every release of the site until fixed; next repair round should apply this exact fix rather than re-diagnose. (from dijiang:turn_2379ef3fd517424db91d)
+- 2027-01-01 · trial_task production measurement is implemented server-only in backend/trial-task.mjs (row id evs_+16 hex SHA-256 of ["trial_task",projectId,stableJobId], INSERT OR IGNORE into shipsite_events, /api/_site/events rejects — why: task instruction: if no trustworthy settlement, report the gap without inventing records. (from run_406ac35a-ab6)
 - 2026-12-30 · QA keeps finding: route-1:jtbd-e2e-failed:file-transform,image-generation:ai-room-restyling:sample:gate-before-anything:tool_primary_action_no_terminal_state: after clicking this surface's primary action its data-state s — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_05c6b326-495)
 
 ## Lessons

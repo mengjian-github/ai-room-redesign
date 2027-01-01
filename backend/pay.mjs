@@ -937,21 +937,47 @@ export async function handlePortal(request, env, deps = {}) {
   return json({ url: session.url });
 }
 
-// ---------------------------------------------------------------------------
-// POST /api/pay/plan — bounded authenticated plan refresh
-// ---------------------------------------------------------------------------
+// POST/GET /api/pay/plan — every caller gets {paid, plan, limits, plans}.
+// The usage numbers mirror the tier limits the Worker enforces.
+const PLAN_LIMITS = {
+  restyle: { usage_per_month: 30 },
+  studio: { usage_per_month: 100 },
+  "day-pass": { usage_per_month: 30 },
+};
 
-export async function handlePlan(request, env, session) {
-  const user = session && session.user_id ? session : null;
-  if (!user) return json({ error: "unauthorized" }, 401);
+export async function handlePlan(request, env) {
   const mode = envMode(env);
-  const rows = await env.DB.prepare(
-    `SELECT plan_id, provider, provider_order_id, status, current_period_end FROM user_entitlements
-     WHERE project_id = ? AND user_id = ? AND status = 'active'`
-  )
-    .bind(env.SHIPSITE_PROJECT_ID || "", user.user_id)
-    .all();
-  return json({ mode, entitlements: rows.results || [] });
+  const plans = {};
+  for (const [id, limits] of Object.entries(PLAN_LIMITS)) plans[id] = { limits };
+  let plan = "free";
+  let paid = false;
+  let entitlements = [];
+  const token = readCookie(request, "shipsite_session");
+  if (token && env.DB) {
+    try {
+      const userId = await sessionUserId(env, token);
+      if (userId) {
+        const rows = await env.DB.prepare(
+          `SELECT plan_id, provider, provider_order_id, status, current_period_end FROM user_entitlements
+           WHERE project_id = ? AND user_id = ? AND status = 'active'`
+        )
+          .bind(env.SHIPSITE_PROJECT_ID || "", userId)
+          .all();
+        entitlements = rows.results || [];
+        const row = entitlements[0];
+        const id = row && row.plan_id ? String(row.plan_id) : "";
+        const base = ANNUAL_PLAN_IDS[id] || id;
+        if (plans[base]) {
+          plan = base;
+          paid = true;
+        }
+      }
+    } catch (err) {
+      console.error("plan_lookup_error", err?.message || err);
+    }
+  }
+  const limits = plans[plan] ? plans[plan].limits : { usage_per_month: 0 };
+  return json({ paid, plan, limits, plans, mode });
 }
 
 // ---------------------------------------------------------------------------

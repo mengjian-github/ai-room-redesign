@@ -302,20 +302,37 @@ async function handleCheckoutGet(request, env) {
   if (cookie) headers.set("cookie", cookie);
   const forwarded = new Request(request.url, { method: "POST", headers, body: JSON.stringify(body) });
   const res = await handleCheckout(forwarded, env);
-  if (res.status !== 200) return res;
+  if (res.status !== 200) {
+    if (isBrowserNav(request)) return redirect302("/payment-unavailable/");
+    return res;
+  }
   let data;
   try {
     data = await res.json();
   } catch {
+    if (isBrowserNav(request)) return redirect302("/payment-unavailable/");
     return json({ error: "provider_error" }, 502);
   }
   if (!data || typeof data.url !== "string" || !/^https:\/\//.test(data.url)) {
+    if (isBrowserNav(request)) return redirect302("/payment-unavailable/");
     return json({ error: "provider_error" }, 502);
   }
   const out = new Headers({ location: data.url, "cache-control": "no-store" });
   const setCookie = res.headers.get("set-cookie");
   if (setCookie) out.append("set-cookie", setCookie);
   return new Response(null, { status: 303, headers: out });
+}
+
+// A browser navigation (a visitor clicking a buy link) gets a plain site page
+// on provider failure; the page's own fetch calls keep the JSON answer.
+function isBrowserNav(request) {
+  const accept = request.headers.get("accept") || "";
+  const mode = request.headers.get("sec-fetch-mode") || "";
+  return accept.includes("text/html") && mode === "navigate";
+}
+
+function redirect302(location) {
+  return new Response(null, { status: 302, headers: { location, "cache-control": "no-store" } });
 }
 
 // ---------- router ----------
@@ -345,8 +362,24 @@ export async function handleApi(request, env, ctx) {
     if (pathname === "/api/pay/checkout" && request.method === "GET") return handleCheckoutGet(request, env);
     if (pathname === "/api/pay/checkout" && request.method === "POST") return withCors(await handleCheckout(request, env), cors);
     if (pathname === "/api/pay/return" && request.method === "GET") return handleReturn(request, env);
-    if (pathname === "/api/pay/portal" && request.method === "POST") return withCors(await handlePortal(request, env), cors);
-    if (pathname === "/api/pay/plan" && request.method === "POST") return withCors(await handlePlan(request, env), cors);
+    if (pathname === "/api/pay/plan" && (request.method === "GET" || request.method === "POST"))
+      return withCors(await handlePlan(request, env), cors);
+    if (pathname === "/api/pay/portal" && (request.method === "GET" || request.method === "POST")) {
+      const res = await handlePortal(request, env);
+      // A plain browser navigation to /api/pay/portal (the manage/cancel link)
+      // follows the portal URL instead of showing JSON.
+      if (request.method === "GET" && request.headers.get("sec-fetch-mode") === "navigate" && res.status === 200) {
+        try {
+          const data = await res.json();
+          if (data && typeof data.url === "string" && /^https:\/\//.test(data.url)) {
+            return new Response(null, { status: 303, headers: { location: data.url, "cache-control": "no-store" } });
+          }
+        } catch {
+          /* fall through to the JSON answer */
+        }
+      }
+      return withCors(res, cors);
+    }
     return json({ error: "not_found" }, 404, cors);
   } catch (err) {
     console.error("api_error", pathname, err?.message);

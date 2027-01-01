@@ -94,12 +94,22 @@ export function defaultProvider(secretKey) {
         });
         if (!coupon || !coupon.id) return null;
         const suffix = String(projectId).replace(/[^a-zA-Z0-9]/g, "").slice(-8) || "site";
-        const promo = await post("promotion_codes", {
-          coupon: coupon.id,
+        const promoParams = {
           code: `FIRST${amountOff}_${suffix}`,
           "restrictions[first_time_transaction]": "true",
           "metadata[shipsite_project_id]": projectId,
+        };
+        // Newer Stripe API versions take the coupon under promotion[type]/
+        // promotion[coupon]; older ones took a top-level coupon param.
+        let promo = await post("promotion_codes", {
+          "promotion[type]": "coupon",
+          "promotion[coupon]": coupon.id,
+          ...promoParams,
         });
+        if (!promo || promo.id) {
+          const legacy = await post("promotion_codes", { coupon: coupon.id, ...promoParams });
+          if (legacy && legacy.id) promo = legacy;
+        }
         if (promo && promo.id) return promo.id;
         const again = await lookup();
         return again ? again.id : null;
@@ -109,12 +119,72 @@ export function defaultProvider(secretKey) {
     return introPromoCache.get(cacheKey);
   };
 
+  // A valid Stripe price for the tier, reused across checkouts: look one up by
+  // this project's tier metadata and create it (with its product) if missing,
+  // so every checkout charges a real catalog price, never an ad-hoc amount.
+  const priceCache = new Map();
+  const ensurePrice = (r) => {
+    const projectId = r.metadata.shipsite_project_id;
+    const tierId = r.metadata.shipsite_tier_id;
+    const cents = Math.round(Number(r.amountUsd) * 100);
+    const interval = r.mode === "subscription" ? (r.period === "year" ? "year" : "month") : null;
+    const cacheKey = `${mode}:${tierId}:${r.currency}:${cents}:${interval ?? "one_time"}`;
+    if (!priceCache.has(cacheKey)) {
+      priceCache.set(
+        cacheKey,
+        (async () => {
+          const matches = (p) =>
+            p &&
+            p.active !== false &&
+            p.unit_amount === cents &&
+            p.currency === r.currency &&
+            p.metadata &&
+            p.metadata.shipsite_project_id === projectId &&
+            p.metadata.shipsite_tier_id === tierId &&
+            (interval ? p.recurring && p.recurring.interval === interval : !p.recurring);
+          let list = null;
+          try {
+            const found = await get(
+              `prices/search?limit=10&query=${encodeURIComponent(
+                `metadata['shipsite_tier_id']:'${tierId}'`
+              )}`
+            );
+            list = Array.isArray(found?.data) ? found.data : null;
+          } catch {
+            list = null;
+          }
+          if (!Array.isArray(list)) {
+            const scanned = await get("prices?limit=100&active=true");
+            list = Array.isArray(scanned?.data) ? scanned.data : [];
+          }
+          const existing = list.find(matches);
+          if (existing && existing.id) return existing.id;
+          const product = await post("products", {
+            name: tierId,
+            "metadata[shipsite_project_id]": projectId,
+            "metadata[shipsite_tier_id]": tierId,
+          });
+          const price = await post("prices", {
+            product: product.id,
+            currency: r.currency,
+            unit_amount: String(cents),
+            ...(interval ? { "recurring[interval]": interval } : {}),
+            "metadata[shipsite_project_id]": projectId,
+            "metadata[shipsite_tier_id]": tierId,
+          });
+          if (!price || !price.id) throw new Error("price_unavailable");
+          return price.id;
+        })()
+      );
+    }
+    return priceCache.get(cacheKey);
+  };
+
   const sessionParams = async (r) => {
+    const priceId = await ensurePrice(r);
     const item = {
       "line_items[0][quantity]": "1",
-      "line_items[0][price_data][currency]": r.currency,
-      "line_items[0][price_data][unit_amount]": String(Math.round(Number(r.amountUsd) * 100)),
-      "line_items[0][price_data][product_data][name]": r.planId,
+      "line_items[0][price]": priceId,
     };
     if (r.mode === "subscription") {
       item["line_items[0][price_data][recurring][interval]"] = r.period === "year" ? "year" : "month";

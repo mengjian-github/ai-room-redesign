@@ -1,0 +1,28 @@
+{
+  "contentKey": "payment_unavailable",
+  "title": "Payment Temporarily Unavailable | Room Redesign AI",
+  "metaDescription": "Checkout is temporarily unavailable. Try again from the pricing page in a moment.",
+  "sections": [
+    {
+      "id": "top",
+      "heading": "Payment is temporarily unavailable",
+      "type": "prose",
+      "paragraphs": [
+        "We could not start checkout just now — the payment provider did not answer. Nothing was charged.",
+        "This is usually momentary. Please try again from the pricing page in a little while."
+      ]
+    },
+    {
+      "id": "return",
+      "heading": "Where to go next",
+      "type": "prose",
+      "paragraphs": [
+        "Head back to the plans to try checkout again, or keep using the free editor — it stays free and unlimited in your browser."
+      ],
+      "links": [
+        { "label": "Back to pricing", "href": "/pricing/" },
+        { "label": "Back to the room editor", "href": "/" }
+      ]
+    }
+  ]
+}

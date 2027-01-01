@@ -131,6 +131,60 @@
       "lastModified": "2026-12-15"
     },
     {
+      "path": "/sign-in-not-set-up/",
+      "contentKey": "sign_in_not_set_up",
+      "title": "Sign-In Not Set Up Yet | Room Redesign AI",
+      "description": "Google sign-in for Room Redesign AI is not set up yet. The free editor keeps working in your browser without an account.",
+      "index": false,
+      "canonical": "/sign-in-not-set-up/",
+      "navLabel": "Sign-In Not Set Up Yet",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/sign-in-not-set-up/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
+    },
+    {
+      "path": "/payment-unavailable/",
+      "contentKey": "payment_unavailable",
+      "title": "Payment Temporarily Unavailable | Room Redesign AI",
+      "description": "Checkout is temporarily unavailable. Try again from the pricing page in a moment.",
+      "index": false,
+      "canonical": "/payment-unavailable/",
+      "navLabel": "Payment Temporarily Unavailable",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/payment-unavailable/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2027-01-01"
+    },
+    {
       "path": "/terms/",
       "contentKey": "terms",
       "title": "Terms of Service | Room Redesign AI",
@@ -1367,6 +1421,11 @@
         {
           "label": "Request a refund",
           "href": "/refund/"
+        },
+        {
+          "label": "Manage or cancel plan",
+          "href": "/api/pay/portal",
+          "data-shipsite-billing-portal": true
         }
       ]
     },

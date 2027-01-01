@@ -51,7 +51,7 @@ export async function visitor(request, env) {
   const ready = Boolean(production && env.DB && client_id?.trim() && client_secret?.trim());
   const headers = new Headers({'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer'});
   const json = (body,status=200) => Response.json(body,{status,headers});
-  const go = location => { headers.set('Location',location); return new Response(null,{status:303,headers}); };
+  const go = (location, status = 303) => { headers.set('Location',location); return new Response(null,{status,headers}); };
   const set = (...args) => headers.append('Set-Cookie',cookie(...args));
   const get = name => (request.headers.get('cookie') || '').split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
   if (request.method !== (path === 'logout' ? 'POST' : 'GET')) return json({error:'method'},405);
@@ -69,7 +69,13 @@ export async function visitor(request, env) {
       const user = token && await env.DB.prepare('SELECT email FROM users JOIN sessions ON users.id=sessions.user_id WHERE token=? AND expires_at > CASE WHEN expires_at>100000000000 THEN ? ELSE ? END').bind(token,Date.now(),now()).first();
       return user ? json({signedIn:true,user,plan:'free',subscription:false}) : json({signedIn:false},401);
     }
-    if (!ready) return json({error:'unavailable'},503);
+    if (!ready) {
+      // Not configured yet: scripts get 409, a browser navigation gets sent to
+      // a plain site page explaining sign-in is not set up yet.
+      const wantsHtml = (request.headers.get('accept') || '').includes('text/html') && !request.headers.has('X-Requested-With');
+      if (wantsHtml) return go('/sign-in-not-set-up/', 302);
+      return json({error:'google_auth_not_configured'},409);
+    }
     const params = url.searchParams;
     if (path === 'google/start') {
       const state=random(), nonce=random(), verifier=random();

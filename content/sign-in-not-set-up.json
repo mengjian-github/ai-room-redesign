@@ -1,0 +1,28 @@
+{
+  "contentKey": "sign_in_not_set_up",
+  "title": "Sign-In Not Set Up Yet | Room Redesign AI",
+  "metaDescription": "Google sign-in for Room Redesign AI is not set up yet. The free editor keeps working in your browser without an account.",
+  "sections": [
+    {
+      "id": "top",
+      "heading": "Sign-in is not set up yet",
+      "type": "prose",
+      "paragraphs": [
+        "Google sign-in for this site is not set up yet, so there is no account to sign in to at the moment.",
+        "The free room editor keeps working right in your browser without an account — your photos never leave your device, and nothing you make depends on being signed in."
+      ]
+    },
+    {
+      "id": "return",
+      "heading": "Keep going without an account",
+      "type": "prose",
+      "paragraphs": [
+        "You can go back to the tool and keep restyling your rooms — no sign-in needed.",
+        "When sign-in becomes available, this page will point you to it."
+      ],
+      "links": [
+        { "label": "Back to the room editor", "href": "/" }
+      ]
+    }
+  ]
+}

@@ -57,6 +57,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
             <p className="rr-plan-terms">
               Paid plans can be cancelled anytime from your account's billing settings, and you keep access until the end of the period you paid for — see the <Link href="/refunds/">refund policy</Link>. Buying the 24-Hour Pass starts its clock the moment you check out, and everything it grants lands in one account, so buy it only when you are ready to restyle.
             </p>
+            <p><a href="/api/pay/portal" data-shipsite-billing-portal="true" className="rr-button">Manage or cancel your subscription</a></p>
             <WeeklyResults />
           </div>
         </Section>

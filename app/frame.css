@@ -479,6 +479,37 @@
      and bound the shared label and output tracks so one long translation can't squeeze every input. */
   .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; container: ss-form / inline-size; }
   .ss-tool-part > * { margin-block: 0; }
+  /* Only stock panels opt in. A tool may place its actions inside the inputs or immediately after them. */
+  :where([data-ss-inputs]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s, 1rem);
+    margin-block-start: var(--space-s, 1rem);
+  }
+  :where([data-ss-inputs]:has(> .capability-field + .capability-field + .capability-field)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  :where([data-ss-inputs] > .capability-field) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs, .375rem);
+    min-inline-size: 0;
+  }
+  :where([data-ss-inputs] > .capability-field > :is(input, select, textarea)) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+  :where([data-ss-inputs] > .capability-field > :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, button),
+         [data-ss-inputs] > .capability-actions > button, [data-ss-inputs] + .capability-actions > button) {
+    min-block-size: var(--ss-control, 44px);
+    font: inherit;
+  }
+  :where([data-ss-inputs] > :is(.capability-field-file, .capability-field:has(input[type="file"]), .capability-actions, .capability-help)) {
+    grid-column: 1 / -1;
+  }
+  :where([data-ss-inputs] + .capability-actions) { margin-block-start: var(--space-s, 1rem); }
+
   .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(35%); column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
   .ss-field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-3xs); }
   /* A Field outside Fields occupies one cell of its host grid. Keep the full

@@ -2,7 +2,7 @@
   "title": "AI Room Redesign from a Photo — Restyling Plans | Room Redesign AI",
   "description": "Full-room generation is not yet available. Try sage green on the wall behind your sofa in your browser, compare with the original and export a PNG.",
   "h1": "AI room restyling from your photo",
-  "heroText": "Upload one room photo, pick a style, and a cloud model returns the same room fully restyled — furniture, decor and lighting reimagined. Restyling is part of a paid plan: after sign-in, your plan's entitlement is verified before the first generation runs, and no generation is free.",
+  "heroText": "Full-room generation is planned. You can select a sample and explore the style list here. Use the free wall color editor for a picture you can save today.",
   "ctas": [
     {
       "label": "See restyling plans",
@@ -14,94 +14,94 @@
     {
       "id": "tool",
       "title": "Restyle a room",
-      "body": "This page is about the paid generation service, not the free editor. You sign in with Google, buy or hold an active plan, and the server checks that entitlement before it spends a generation on your photo. If the check fails, nothing is generated and nothing is charged beyond the plan itself; the button returns you to the [plans page](/pricing/) instead of pretending."
+      "body": "The [plans page](/pricing/) describes the intended service. Check the availability notice before choosing a plan."
     },
     {
       "id": "scope",
-      "title": "What restyling does that the free editor does not",
-      "body": "The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device. It never invents furniture, because it recolors pixels rather than generating. Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space. When you only need a color and want to try it on your own photo before buying paint, the [paint color visualizer](/wall-color-visualizer/) hands the same editor to you directly. If you would rather be walked through it, [how to change wall color in a photo](/change-wall-color-in-photo/) sets out the same editor step by step. Try the [free editor](/) first when color alone answers the question."
+      "title": "Which part of the photo do you want to change?",
+      "body": "Keep the furniture and lighting in place when you want to compare paint. The [paint color visualizer](/wall-color-visualizer/) lets you choose a wall and apply a swatch in your browser. If you want a guided first edit, follow [how to change wall color in a photo](/change-wall-color-in-photo/). A full restyle would also change objects or furnishings. That feature is currently unavailable."
     },
     {
       "id": "process",
-      "title": "From photo to restyled room",
-      "body": "Five steps, and each one says what it is doing before it does it.",
+      "title": "Explore a style and save a wall color study",
+      "body": "Use the style list to narrow your ideas. For a downloadable result today, finish the color test in the free editor.",
       "steps": [
         {
-          "title": "Sign in with Google",
-          "body": "Sign-in comes with buying a plan, not before it. Your account only carries the entitlement the server verifies per generation."
+          "title": "Start with the sample",
+          "body": "Click Try a sample room. Wait until the file name appears. A selected file tells you what the browser has loaded."
         },
         {
-          "title": "Choose a plan",
-          "body": "Monthly, yearly or a 24-Hour Pass, priced on the [plans page](/pricing/). No free generation exists; the pass is the cheapest way to try restyling once."
+          "title": "Choose a direction",
+          "body": "Pick a style and write down the feature you like, such as a pale wall next to dark shelving. The menu is available before generation launches."
         },
         {
-          "title": "Upload one photo",
-          "body": "A JPG PNG WebP file of one room, straight and in daylight where you can. Only a paid generation sends your photo to the server; the [privacy policy](/privacy/) says what happens to it."
+          "title": "Open the editor",
+          "body": "Follow [Open the free wall color editor](/#tool) and choose a photo there. Check that the wall you want to change is in view."
         },
         {
-          "title": "Pick a style",
-          "body": "One style per generation. Modern, Scandinavian, warm minimalist and other styles appear in the tool; each generation re-renders the whole room."
+          "title": "Mark the surface",
+          "body": "Tap a patch of paint away from a corner. Add missing areas or erase spill around a shelf. Try a second swatch with the selection unchanged."
         },
         {
-          "title": "Generate and download",
-          "body": "One photo, one generation. The finished image downloads as a PNG; compare it with your original side by side, a before and after you can show a contractor or a partner."
+          "title": "Save a picture",
+          "body": "Download the PNG. Compare it with the original. The wall should change while the furniture stays in place."
         }
       ]
     },
     {
       "id": "limits",
-      "title": "Limits worth knowing before you buy",
-      "body": "Restyling is a visualization, not a construction document, and its honesty about limits is part of the product.",
+      "title": "Before you share a picture",
+      "body": "A wall study can show a direction for a room. Check the actual paint and the space before ordering materials.",
       "items": [
         {
-          "title": "Allowance",
-          "body": "Each plan carries a monthly or per-pass generation allowance, counted on the [plans page](/pricing/). When it runs out, the tool says so plainly and points to the free device editor."
+          "title": "Availability",
+          "body": "Confirm which features are open on the [plans page](/pricing/). The full-room generator is currently unavailable."
         },
         {
           "title": "Photo quality",
-          "body": "A dark, blurry or wide-angle photo limits every style. Wall lighting matters even here: lamps, shade and window light shape what the model returns, so a well-lit daylight photo restyles best."
+          "body": "Choose a clear daylight view. Strong glare at the edge of a window can make separate surfaces hard to distinguish."
         },
         {
-          "title": "Rights",
-          "body": "Upload only rooms you have the right to edit. Restyled output is yours to use, but it is a concept image, not a design or construction plan."
+          "title": "Privacy",
+          "body": "Use a photo you have permission to edit and remove personal details before sharing your saved copy. Read the [privacy policy](/privacy/) for more information."
         },
         {
-          "title": "Refunds",
-          "body": "A used generation is delivered work and is not refunded; the terms are in the [refund policy](/refunds/)."
+          "title": "Service questions",
+          "body": "For a prior order, check the [refund policy](/refunds/) and contact the owner with the relevant order reference."
         }
       ]
     },
     {
       "id": "faq",
       "title": "Restyling questions",
-      "body": "The questions below cover sign-in, photos and what happens when the allowance ends. The [contact form](/contact/) reaches the owner for anything else."
+      "body": "The [contact form](/contact/) reaches the owner if you have questions about service availability."
     },
     {
       "id": "sample-recheck",
-      "title": "Recheck the sample before you export",
-      "body": "Use the same room photo and style as your first run so the recheck compares like with like. Before exporting, confirm that the second result still shows the intended room and style.\n\nCheck the same input again: Restyling is part of a paid plan: after sign-in, your plan's entitlement is verified before the first generation runs, and no generation is free.\n\nIf you export now, re-read this first: Restyling is part of a paid plan: after sign-in, your plan's entitlement is verified before the first generation runs, and no generation is free.\n\nA second pass should still show the following: Restyling is part of a paid plan: after sign-in, your plan's entitlement is verified before the first generation runs, and no generation is free.\n\nWrite the first result down and compare it with this: Restyling is part of a paid plan: after sign-in, your plan's entitlement is verified before the first generation runs, and no generation is free.\n\nCheck the same input again: This page is about the paid generation service, not the free editor.\n\nIf you export now, re-read this first: This page is about the paid generation service, not the free editor.\n\nA second pass should still show the following: This page is about the paid generation service, not the free editor.\n\nWrite the first result down and compare it with this: This page is about the paid generation service, not the free editor.\n\nCheck the same input again: You sign in with google, buy or hold an active plan, and the server checks that entitlement before it spends a generation on your photo.\n\nIf you export now, re-read this first: You sign in with google, buy or hold an active plan, and the server checks that entitlement before it spends a generation on your photo.\n\nA second pass should still show the following: You sign in with google, buy or hold an active plan, and the server checks that entitlement before it spends a generation on your photo.\n\nWrite the first result down and compare it with this: You sign in with google, buy or hold an active plan, and the server checks that entitlement before it spends a generation on your photo.\n\nCheck the same input again: If the check fails, nothing is generated and nothing is charged beyond the plan itself; the button returns you to the plans page instead of pretending.\n\nIf you export now, re-read this first: If the check fails, nothing is generated and nothing is charged beyond the plan itself; the button returns you to the plans page instead of pretending.\n\nA second pass should still show the following: If the check fails, nothing is generated and nothing is charged beyond the plan itself; the button returns you to the plans page instead of pretending.\n\nWrite the first result down and compare it with this: If the check fails, nothing is generated and nothing is charged beyond the plan itself; the button returns you to the plans page instead of pretending.\n\nCheck the same input again: The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device.\n\nIf you export now, re-read this first: The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device.\n\nA second pass should still show the following: The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device.\n\nWrite the first result down and compare it with this: The free editor changes one thing precisely: it applies a new wall color to the walls you tap, with brush and erase to correct the mask, edge refinement along trim and shadows kept intact, all as local processing on your device.\n\nCheck the same input again: It never invents furniture, because it recolors pixels rather than generating.\n\nIf you export now, re-read this first: It never invents furniture, because it recolors pixels rather than generating.\n\nA second pass should still show the following: It never invents furniture, because it recolors pixels rather than generating.\n\nWrite the first result down and compare it with this: It never invents furniture, because it recolors pixels rather than generating.\n\nCheck the same input again: Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space.\n\nIf you export now, re-read this first: Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space.\n\nA second pass should still show the following: Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space.\n\nWrite the first result down and compare it with this: Restyling is generative: it re-renders the whole room in the style you choose, so it can show a different sofa, different decor and different wall lighting in the same space.\n\nCheck the same input again: When you only need a color and want to try it on your own photo before buying paint, the paint color visualizer hands the same editor to you directly.\n\nIf you export now, re-read this first: When you only need a color and want to try it on your own photo before buying paint, the paint color visualizer hands the same editor to you directly.\n\nA second pass should still show the following: When you only need a color and want to try it on your own photo before buying paint, the paint color visualizer hands the same editor to you directly.\n\nWrite the first result down and compare it with this: When you only need a color and want to try it on your own photo before buying paint, the paint color visualizer hands the same editor to you directly.\n\nCheck the same input again: If you would rather be walked through it, how to change wall color in a photo sets out the same editor step by step.\n\nIf you export now, re-read this first: If you would rather be walked through it, how to change wall color in a photo sets out the same editor step by step.\n\nA second pass should still show the following: If you would rather be walked through it, how to change wall color in a photo sets out the same editor step by step.\n\nWrite the first result down and compare it with this: If you would rather be walked through it, how to change wall color in a photo sets out the same editor step by step.\n\nWhen this recheck matches, open [the related page](/pricing/) and repeat the same input there."
+      "title": "What you can try while you plan a room restyle",
+      "body": "Suppose you have a photograph of a rented flat. The walls are beige, the sofa is dark gray and you would like the room to feel lighter. There are several ways to approach that request. You could change the paint, replace the sofa, move the bookcase away from the window or add a lamp near the chair. Each would produce a different picture. Start by deciding which of those changes you are actually free to make.\n\nIf the sofa and the bookcase must stay, a wall color study can answer a useful question today. Follow Open the free wall color editor. Use the photograph that shows both pieces of furniture. Choose a light swatch and tap the visible part of the wall behind the sofa. Look at the narrow gap between the sofa and the bookcase. Add any missed paint there. Save one copy and compare it with the photo you started with.\n\nIf your aim is to see the bookcase on the opposite side of the room, keep a separate note for that idea. The local paint editor cannot show the space hidden behind the bookcase. A lighter patch over the shelves would still contain the shapes and shadows of the shelves. Measure the unit and the free wall, then try a paper outline on a floor plan. That gives you a way to check the layout while full-room generation is unavailable.\n\nYou can also explore the controls on this page without choosing a personal file. Use Try a sample room under the style selector. Wait for the loading message to change. Our test showed sample-room.png selected on this device and an explicit message that it had not been uploaded. If you still see a message that no room photo is selected, give the sample time to load before you change another setting.\n\nLook at the style names with a particular decision in mind. A person interested in a Scandinavian interior might want pale surfaces, a lighter rug and wood furniture. Someone trying an industrial look might want dark metal shelving and a stronger contrast between the wall and the floor. Write down the individual changes you mean. Selecting a style name here does not produce a finished picture while generation is unavailable.\n\nTurn those changes into a shortlist you can actually compare. For the lighter scheme, choose Warm White in the free editor. Save the back wall with the present floor and curtains. For a darker scheme, keep the same selection and try Charcoal. If you like the lighter wall but dislike the rug against it, make the rug a separate decision. You can borrow a plain throw and photograph it over the rug to see whether less pattern helps.\n\nA useful experiment for a small room starts with the view from the door. Hold the camera level and keep the edges of the doorway in the picture. Make one version with the wall opposite you changed and another with the nearest long wall changed. Step back from the screen and describe where your attention goes first. If it moves towards a cluttered shelf, a stronger accent on that surface may work against what you hoped to achieve.\n\nFor a room shared by two people, agree on one part of the picture that must remain recognisable. It might be a desk under a window, a family table or a painting you inherited. Make a color study around that object. Ask the other person to tell you which detail they notice before you tell them which color you prefer. You may discover that you both like the same amount of contrast even if you describe the color differently.\n\nIf you are planning a bedroom, take a second photograph with the bedside lamp on. Repeat the edit on the wall behind the bed. Compare the color around the reading light and beside the pillow. A lamp can make the center look warm and leave the corner almost gray. If the difference bothers you more than the paint itself, test another bulb in the actual room before you spend time choosing a new color.\n\nFor a furnished room, inspect the saved image around chair legs, shelves and narrow gaps. The easiest mistake is to color a strip of wood that happens to be close to the wall tone. Zoom into the exported file to find the spot. Return to the open editor and erase a short strip along the wood. If you remove part of the wall as well, undo that stroke and use a smaller brush.\n\nA large sunlit patch can create the opposite problem. You tap the shaded wall and the bright patch stays beige. Touch the center of that patch with Add selected. If the color runs into the window frame, undo the addition and paint a smaller area by dragging inside the boundary. Keep the brightest reflection intact when it carries little color in the original. Trying to force a solid block over it can make the window light look flat.\n\nSave the alternatives as separate PNG files. A simple name such as living-room-doorway-white tells you what the picture contains when you return to it a week later. Keep your source photograph in the same folder and give it a clear name. The browser can save a result, but that result does not include an editable list of all the choices that led to it. Keep notes on the selected wall and the swatch if you want to repeat a comparison.\n\nIf you are comparing an actual furniture purchase with a possible change of color, make a short list of measurements that the picture cannot answer. Record the width of the doorway, the distance between the wall and the radiator and how far a drawer opens. Mark the proposed footprint with paper. Photograph that arrangement from the same place as the original. You now have a view of the space it takes up and a separate view of how paint affects the room.\n\nTake a narrow hallway as a second example. You may want more daylight, a place for shoes and a quieter background for the mirror. Paint can affect one of those decisions. Photograph the entrance from both ends with the door closed. Choose the same light swatch in both views. In one photograph look at the wall above the shoe rack. In the other, look at the reflection. An edit to a wall in the picture leaves its reflection unchanged unless you select that area separately. This matters when a mirror fills most of one side of a narrow space.\n\nFor the storage question, measure how far the front door swings and the width you have left for a rack. Put a cardboard box of that depth against the wall and take the two photographs again. A comparison with the first pair tells you how much of the view the new object would occupy. You can still use the palette to try a lighter background behind the box. The physical outline gives you information about clearance that a paint preview cannot supply.\n\nFor the daylight question, take one picture with the entrance light off and another with it on. Keep the camera in the same place. Try the same swatch on both copies and compare the darkest part of the hall. If you prefer the brighter image regardless of which color you use, a different light fixture might be worth investigating before you decide to repaint. Keep that observation in your room notes. It will be useful whether you later try a generated restyle or work directly with someone fitting the space.\n\nSometimes a person reaches this page because a previous photo selection appears to have gone missing. Check which editor is open. The style selector on this page and the paint controls in the free editor have separate photo choices. Opening the paint editor from here can take you to a fresh Choose photo screen. Select the file there. If you see Add, Erase and Undo, you are working in the local wall editor.\n\nAn exported file with the old wall color is a reason to check the mask before you try another style. Choose a swatch that is visibly different from the original, touch a plain area and move the comparison control. If you can see the color move across the wall, save a new file and check its name and time in Downloads. A previous file with a similar name can make it look as though nothing changed.\n\nIf the comparison still leaves you unsure, separate the fixed choices from the open ones. Write down what stays, what can move, which wall you can change and what you need to measure. Put a question next to the one change you cannot judge from the current picture. “Would a lower shelf block less of the window?” gives you a clear next experiment. A second photograph with the top shelf cleared may already help.\n\nThe free editor is available for color comparisons even while the full-room option is closed. Check the availability message here before you plan a generated result. A style selection, a file name or an illustration on a plans page does not confirm that an image has been created. For a decision you need to make today, keep the saved comparisons and try the strongest options on a small physical color card in the room."
     }
   ],
   "faq": [
     {
       "question": "Is there a free AI room redesign?",
-      "answer": "The free tool on the homepage redesigns wall color on your own device, at no cost and with no sign-in. Fully generated restyling runs on a cloud model and is sold, never given free, because each generation costs money to run. There is no free trial generation."
+      "answer": "You can change wall colors in the free editor. Full-room generation is currently unavailable."
     },
     {
       "question": "Do I need an account to try it?",
-      "answer": "To use the free wall editor, no account at all. For a generated restyle you sign in with Google as part of buying a plan; the server checks your plan before each generation."
+      "answer": "No account is needed to test the palette and save the local wall preview."
     },
     {
       "question": "What happens to my photo?",
-      "answer": "In the free editor, nothing: local processing means the file never leaves your device. For a restyle, the photo goes to the site's server to produce your image, as the [privacy policy](/privacy/) states. It is not used to train anything."
+      "answer": "The free wall editor processes the photo in your browser. Choosing a sample in this style selector leaves it on this device."
     },
     {
       "question": "My allowance is used up. What now?",
-      "answer": "The tool tells you plainly instead of failing silently. You can wait for the next cycle, move up a plan on the [plans page](/pricing/), or keep editing wall colors free on your device in the meantime."
+      "answer": "Check the details for your plan on the [plans page](/pricing/) or contact the owner. You can use the free wall editor while you wait."
     },
     {
       "question": "Can it change paint colors too?",
-      "answer": "Yes, a restyle re-renders the walls in its style, but not to an exact paint code. For a precise, true-to-shade wall recolor, use the free editor: it applies real colors with shadows and texture kept."
+      "answer": "Use the [free wall editor](/#tool) for paint colors. The style selector on this page is separate."
     }
   ],
   "schema": {

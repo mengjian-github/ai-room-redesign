@@ -89,7 +89,7 @@ export default function RestyleGateFields({ sampleSrc }: { sampleSrc: string }) 
       data-state={sampleGateState}
     >
       <div className="rr-restyle-fields" role="group" aria-label="AI room restyling inputs">
-        <label htmlFor="restyle-photo">
+        <label htmlFor="restyle-photo" style={{ position: "relative", minInlineSize: 0 }}>
           Room photo
           <input
             ref={photoRef}

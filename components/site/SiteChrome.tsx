@@ -3,10 +3,9 @@
 // (brand colour band, the footer groups, the smallprint). The chrome contract
 // applies: SiteHeader takes config: SiteConfig, paints config.brandLogo as
 // img.brand-logo, sets aria-current from usePathname (currentPath optional),
-import launch from "../../lib/site-config.json";
-import { VisitorMenu } from "./VisitorMenu";
+import { AccountArea } from "@/components/AccountArea";
 // and SiteFooter renders config.footerGroups.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { SiteConfig } from "@/lib/site-config";
@@ -91,7 +90,7 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
           ))}
         </nav>
         <div className="rr-header-end">
-          {!(launch as {freeFirstLaunch?: {deferred?: string[]}}).freeFirstLaunch?.deferred?.includes("google_sign_in") && <VisitorMenu />}
+          <AccountArea />
           <Link
             href={editorHref}
             className="rr-cta-link"
@@ -133,6 +132,8 @@ export function SiteHeader({ config, currentPath }: ChromeProps) {
 }
 
 export function SiteFooter({ config }: ChromeProps) {
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => setYear(new Date().getUTCFullYear()), []);
   return (
     <footer className="rr-footer">
       <div className="rr-footer-inner">
@@ -164,7 +165,7 @@ export function SiteFooter({ config }: ChromeProps) {
       </div>
       <div className="rr-footer-smallprint">
         <p>
-          © {new Date().getFullYear()} {config.brandName}. The free editor runs on your device;
+          © {year} {config.brandName}. The free editor runs on your device;
           photos never leave your browser.
         </p>
       </div>

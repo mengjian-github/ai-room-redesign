@@ -14,7 +14,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
   return (
     <PageShell>
       <Section id="top" className="rr-pricing-head" level={1} title={content.h1}>
-        <p>Try a wall color for free. Whole-room restyling plans are coming soon.</p>
+        <p>Try a wall color for free. Restyle, Studio and the 24-Hour Pass unlock whole-room AI restyling.</p>
       </Section>
       {plans ? (
         <Section id="plans" className="rr-price-options" title={plans.title}>
@@ -40,7 +40,10 @@ export default function PricingPage({ content }: NativeRouteProps) {
                   billing={hasAnnual && paid && !pass ? yearly ? "year" : "month" : undefined}
                   featured={featured}>
                   {plan.items?.length ? <ul className="rr-plan-list">{plan.items.map((line, i) => <li key={i}>{inline(line)}</li>)}</ul> : null}
-                  {paid ? <span className="rr-plan-soon">Coming soon</span> :
+                  {paid ? (() => {
+                    const tierId = pass ? "day-pass" : yearly ? `${name.toLowerCase()}-annual` : name.toLowerCase();
+                    return <a href={`/api/pay/checkout?plan=${tierId}`} className={featured ? "rr-button rr-button-primary" : "rr-button"} data-shipsite-checkout="true" data-product={tierId}>{pass ? "Get the 24-Hour Pass" : `Get ${name}${yearly ? " yearly" : ""}`}</a>;
+                  })() :
                     <Link href="/" className="rr-button rr-button-primary">Open the free editor</Link>}
                 </PlanCard>
               );

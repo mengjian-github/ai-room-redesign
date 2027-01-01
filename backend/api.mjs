@@ -78,7 +78,12 @@ function pickExtra(body) {
 const EVENT_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 // Events that only the Worker may record (payments are gated off in this
 // free-first version; a forged funnel event never lands).
-const FORBIDDEN_EVENTS = new Set(["checkout_started", "purchase", "refund", "checkout_completed", "checkout_expired"]);
+// trial_task is server-only production measurement: only the Worker's own
+// settlement code writes it (backend/trial-task.mjs); a browser claim is rejected.
+const FORBIDDEN_EVENTS = new Set([
+  "checkout_started", "purchase", "refund", "checkout_completed", "checkout_expired",
+  "trial_task",
+]);
 
 async function handleEvent(request, env) {
   const visit = request.headers.get("x-shipsite-qa-visit");
@@ -135,6 +140,10 @@ async function handleRestyle(request, env) {
     return json({ error: "api_key_missing", detail: "OPENAI_API_KEY is not set on the Worker; connect the image provider in Studio." }, 503);
   }
   // Free-first: no sessions exist yet, so no caller can hold an entitlement.
+  // No restyle job runs server-side here, so there is no settlement to record:
+  // trial_task rows are written only by real server settlement through
+  // recordTrialTask() from backend/trial-task.mjs once a job reserves an
+  // entitlement, delivers a usable result and reports its actual cost.
   return json({ error: "auth_required" }, 401);
 }
 

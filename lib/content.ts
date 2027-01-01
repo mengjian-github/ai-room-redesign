@@ -158,6 +158,10 @@ function stripEvidenceMarkers(value: string): string {
 function sanitizeProse(value: string): string {
   const normalized = stripEvidenceMarkers(String(value ?? "")).replace(VISITOR_HEADING_PREFIX, "").replace(/\bthis shard\b/gi, "this page").trim();
   if (!normalized) return "";
+  return normalized.split(/\r?\n(?:[ \t]*\r?\n)+/).map(sanitizeProseBlock).filter(Boolean).join("\n\n");
+}
+
+function sanitizeProseBlock(normalized: string): string {
   return (normalized.match(/[\s\S]*?(?:[.!?。！？]+(?=\s|$)|$)/g) ?? [])
     .map((sentence) => sentence.trim())
     .filter(Boolean)

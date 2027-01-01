@@ -750,3 +750,5 @@ main .rr-soon-panel .rr-soon-group .rr-button { margin-top: 4px; }
 /* Adjacent .rr-button actions sit in one wrapping row with a 12px gap. */
 .rr-button-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .rr-button-row .rr-button { min-height: 44px; }
+
+.rr-home-restyle-status .rr-restyle-selection { overflow-wrap: anywhere; }

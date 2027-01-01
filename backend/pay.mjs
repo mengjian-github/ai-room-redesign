@@ -36,6 +36,22 @@ export const TIERS = {
 
 const VALID_PERIODS = new Set(["month", "year", "one_time"]);
 
+// Annual tier ids are their own purchasable tier ids (the page's checkout
+// link and data-product carry them): restyle-annual / studio-annual charge
+// their base tier's annual price for a yearly subscription.
+const ANNUAL_PLAN_IDS = { "restyle-annual": "restyle", "studio-annual": "studio" };
+
+function planCatalog(planId) {
+  const id = String(planId || "").toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(ANNUAL_PLAN_IDS, id)) {
+    const tier = TIERS[ANNUAL_PLAN_IDS[id]];
+    if (!tier || tier.mode !== "subscription" || !(tier.annual > 0)) return null;
+    return { tier, planId: id, fixedPeriod: "year" };
+  }
+  const tier = TIERS[id];
+  return tier ? { tier, planId: id, fixedPeriod: null } : null;
+}
+
 function envMode(env) {
   // Mode comes from the key the checkout charges with, never from which keys
   // are present (owner-accounts.md): sk_live_/rk_live_ is live, else test.
@@ -322,6 +338,13 @@ export async function fulfillStripeEvent(event, env) {
 
   const provider = env.PAYMENT_PROVIDER || "stripe";
   const mode = envMode(env);
+  // Environment binding: a live-mode event never mints access on a test
+  // Worker and a test event never touches live access. Acknowledge unrelated
+  // notifications without side effects.
+  if (typeof event.livemode === "boolean" && event.livemode !== (mode === "live")) {
+    await recordStripeEvent(env, { eventId, eventType: event.type, livemode: mode === "live", result: "env_mismatch" });
+    return { received: true, ignored: "env_mismatch" };
+  }
   const data = firstDataObject(event.data);
   if (!data) {
     await recordStripeEvent(env, { eventId, eventType: event.type, livemode: mode === "live", result: "no_data" });
@@ -344,10 +367,12 @@ export async function fulfillStripeEvent(event, env) {
     case "checkout.session.completed": {
       // Never grant from a redirect: fulfillment happens only from this signed
       // path (and the bounded plan refresh re-verifies server-side).
-      if (data.payment_status !== "paid" && data.status !== "complete") break;
+      // A completed session can still be unpaid: only payment_status=paid
+      // proves money moved.
+      if (data.payment_status !== "paid") break;
       if (!order) break; // unverifiable → no side effects
-      const failures = verifyLiveEventBinding(env, data, order);
-      if (mode === "live" && failures.length) {
+      const failures = verifyEventBinding(env, data, order);
+      if (failures.length) {
         result = "binding_failed";
         throw new Error(`stripe_event_binding:${failures.join(",")}`);
       }
@@ -373,8 +398,8 @@ export async function fulfillStripeEvent(event, env) {
       if (!order) break; // unrelated notification, acknowledged
       const paid = data.paid === true || data.status === "paid";
       if (!paid) break;
-      if (mode === "live") {
-        const failures = verifyLiveEventBinding(env, data, order);
+      {
+        const failures = verifyEventBinding(env, data, order);
         if (failures.length) {
           result = "binding_failed";
           throw new Error(`stripe_event_binding:${failures.join(",")}`);
@@ -417,8 +442,8 @@ export async function fulfillStripeEvent(event, env) {
       const refundId = event.data && event.data.object && event.data.object.refunded ? order.provider_order_id : null;
       // Deduplicate refunds by refund id (charge id here).
       if (!refundId) break;
-      if (mode === "live") {
-        const failures = verifyLiveEventBinding(env, data, order);
+      {
+        const failures = verifyEventBinding(env, data, order);
         if (failures.length) {
           result = "binding_failed";
           throw new Error(`stripe_event_binding:${failures.join(",")}`);
@@ -452,8 +477,30 @@ export async function fulfillStripeEvent(event, env) {
   return { received: true, result };
 }
 
-/** Verify a live event carries everything entitlement depends on. */
-function verifyLiveEventBinding(env, obj, order) {
+/** Allowed charged amounts (cents) for a durable order: the plan price, plus
+ * the approved first-period intro price for a monthly subscription. */
+function allowedAmountCents(order) {
+  const allowed = new Set();
+  const base = Math.round(Number(order.amount_usd) * 100);
+  if (base > 0) allowed.add(base);
+  if (order.period === "month") {
+    const entry = planCatalog(order.tier_id);
+    const tier = entry && entry.tier;
+    if (
+      tier &&
+      tier.mode === "subscription" &&
+      Number.isFinite(tier.introMonthly) &&
+      tier.introMonthly > 0
+    ) {
+      allowed.add(Math.round(tier.introMonthly * 100));
+    }
+  }
+  return allowed;
+}
+
+/** Verify an event carries everything entitlement depends on: environment,
+ * site, order, tier, amount, currency and buyer. */
+function verifyEventBinding(env, obj, order) {
   const failures = [];
   if (!obj.id) failures.push("missing_id");
   if (!order) failures.push("no_durable_order");
@@ -463,6 +510,27 @@ function verifyLiveEventBinding(env, obj, order) {
     if (!order.tier_id) failures.push("no_plan");
     if (!order.currency) failures.push("no_currency");
     if (!(order.amount_usd > 0)) failures.push("no_amount");
+    if (order.id === undefined || (obj.metadata && typeof obj.metadata === "object")) {
+      const meta = obj.metadata && typeof obj.metadata === "object" ? obj.metadata : {};
+      if (meta.shipsite_project_id && meta.shipsite_project_id !== (env.SHIPSITE_PROJECT_ID || "")) {
+        failures.push("project_mismatch");
+      }
+      if (meta.shipsite_tier_id && meta.shipsite_tier_id !== order.tier_id) failures.push("tier_mismatch");
+      if (meta.order_id && order.id && meta.order_id !== order.id) failures.push("order_mismatch");
+    }
+    const cents =
+      typeof obj.amount_total === "number"
+        ? obj.amount_total
+        : typeof obj.amount_paid === "number"
+          ? obj.amount_paid
+          : null;
+    if (cents !== null) {
+      const allowed = allowedAmountCents(order);
+      if (!allowed.has(cents)) failures.push("amount_mismatch");
+    }
+    if (typeof obj.currency === "string" && obj.currency && obj.currency.toLowerCase() !== String(order.currency).toLowerCase()) {
+      failures.push("currency_mismatch");
+    }
   }
   return failures;
 }
@@ -544,20 +612,27 @@ function readCookie(request, name) {
   return null;
 }
 
+/** Resolve the signed-in user of a session cookie against the standard session store. */
+async function sessionUserId(env, token) {
+  if (!token || !env.DB) return null;
+  try {
+    const { createHash } = await import("node:crypto");
+    const hash = createHash("sha256").update(token).digest("hex");
+    const row = await env.DB
+      .prepare("SELECT user_sub FROM shipsite_sessions WHERE token_hash = ? AND expires_at > ? LIMIT 1")
+      .bind(hash, new Date().toISOString())
+      .first();
+    return row && row.user_sub ? row.user_sub : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Every order carries a durable purchaser: the signed-in user or a guest cookie. */
 async function purchaserFor(request, env, headers) {
   const token = readCookie(request, "shipsite_session");
-  if (token && env.DB) {
-    try {
-      const row = await env.DB
-        .prepare("SELECT user_id FROM sessions WHERE token = ? AND expires_at > ?")
-        .bind(token, Math.floor(Date.now() / 1000))
-        .first();
-      if (row && row.user_id) return { userId: row.user_id };
-    } catch {
-      // fall through to the guest binding
-    }
-  }
+  const userId = await sessionUserId(env, token);
+  if (userId) return { userId };
   const existing = readCookie(request, "shipsite_guest");
   const guest = existing || `gst_${randomUUID()}`;
   if (!existing) {
@@ -598,11 +673,16 @@ export async function handleCheckout(request, env, deps = {}) {
   }
   if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
 
-  const planId = String(body.plan || "").toLowerCase();
-  const tier = TIERS[planId];
-  if (!tier) return json({ error: "unknown_plan" }, 400);
+  const requestedPlan = String(body.plan || "").toLowerCase();
+  const entry = planCatalog(requestedPlan);
+  if (!entry) return json({ error: "unknown_plan" }, 400);
+  const { tier } = entry;
+  const planId = entry.planId;
+  if (entry.fixedPeriod && body.period && String(body.period) !== entry.fixedPeriod) {
+    return json({ error: "wrong_interval" }, 400);
+  }
 
-  const period = String(body.period || (tier.mode === "payment" ? "one_time" : "month"));
+  const period = String(entry.fixedPeriod || body.period || (tier.mode === "payment" ? "one_time" : "month"));
   if (!VALID_PERIODS.has(period)) return json({ error: "wrong_interval" }, 400);
   if (tier.mode === "payment" && period !== "one_time") return json({ error: "wrong_interval" }, 400);
   if (tier.mode === "subscription" && period === "one_time") return json({ error: "wrong_interval" }, 400);
@@ -627,7 +707,7 @@ export async function handleCheckout(request, env, deps = {}) {
     Number.isFinite(tier.introMonthly) &&
     tier.introMonthly > 0 &&
     tier.introMonthly < tier.monthly &&
-    Boolean(body.intro);
+    body.intro !== false && body.intro !== "0" && body.intro !== 0;
 
   const sessionRequest = {
     orderId,
@@ -674,7 +754,7 @@ export async function handleCheckout(request, env, deps = {}) {
          currency = excluded.currency, updated_at = datetime('now')`
     )
     .bind(
-      randomUUID(),
+      orderId,
       provider.name || env.PAYMENT_PROVIDER || "stripe",
       session.id,
       orderDigest(session.id),
@@ -728,19 +808,47 @@ export async function handleReturn(request, env, deps = {}) {
   const meta = session.metadata && typeof session.metadata === "object" ? session.metadata : {};
   // Reject anything that does not carry this project's own metadata stamp.
   if (meta.shipsite_project_id !== projectId) return json({ error: "project_mismatch" }, 403);
-  if (orderIdParam && meta.order_id && meta.order_id !== orderIdParam) {
-    return json({ error: "order_mismatch" }, 403);
+  if (!meta.order_id) return json({ error: "order_mismatch" }, 403);
+  if (orderIdParam && meta.order_id !== orderIdParam) return json({ error: "order_mismatch" }, 403);
+  if (typeof session.livemode === "boolean" && session.livemode !== (envMode(env) === "live")) {
+    return json({ error: "env_mismatch" }, 403);
   }
 
   const providerName = provider.name || env.PAYMENT_PROVIDER || "stripe";
   const order = await resolveOrder(env, providerName, session.id);
   if (!order) return json({ error: "order_not_found" }, 404);
   if (order.project_id !== projectId) return json({ error: "project_mismatch" }, 403);
-  if (meta.shipsite_tier_id && meta.shipsite_tier_id !== order.tier_id) {
-    return json({ error: "order_mismatch" }, 403);
+  if (meta.order_id !== order.id) return json({ error: "order_mismatch" }, 403);
+  if (meta.shipsite_tier_id !== order.tier_id) return json({ error: "order_mismatch" }, 403);
+
+  // Buyer binding: the returning visitor is the order's own purchaser (the
+  // signed-in user, or the same guest cookie that started checkout).
+  const currentUserId = await sessionUserId(env, readCookie(request, "shipsite_session"));
+  const guestCookie = readCookie(request, "shipsite_guest");
+  const buyerOk = order.user_id
+    ? currentUserId === order.user_id
+    : Boolean(order.guest_session_id && guestCookie === order.guest_session_id);
+  if (!buyerOk) return json({ error: "buyer_mismatch" }, 403);
+
+  // Amount binding: the session must have charged the approved price for this
+  // tier and period (the intro first-period amount included).
+  const allowedCents = [Math.round(Number(order.amount_usd) * 100)];
+  const entry = planCatalog(order.tier_id);
+  const subTier = entry && entry.tier && entry.tier.mode === "subscription" ? entry.tier : null;
+  if (subTier && subTier.introMonthly && order.period === "month") {
+    allowedCents.push(Math.round(subTier.introMonthly * 100));
+  }
+  const amountTotal = typeof session.amount_total === "number" ? session.amount_total : null;
+  if (amountTotal === null || !allowedCents.includes(amountTotal)) {
+    return json({ error: "amount_mismatch" }, 403);
+  }
+  const cur = typeof session.currency === "string" ? session.currency.toLowerCase() : "";
+  if (!cur || cur !== String(order.currency || "").toLowerCase()) {
+    return json({ error: "currency_mismatch" }, 403);
   }
 
-  const paid = session.payment_status === "paid" || session.status === "complete";
+  // A completed session can still be unpaid: only payment_status=paid grants.
+  const paid = session.payment_status === "paid";
   if (!paid) {
     // Unsettled: nothing is granted; the buyer is sent back to pricing.
     return new Response(null, {
@@ -781,28 +889,46 @@ export async function handlePortal(request, env, deps = {}) {
   const db = env.DB;
   const token = readCookie(request, "shipsite_session");
   if (!token || !db) return json({ error: "unauthorized" }, 401);
-  let user;
-  try {
-    user = await db
-      .prepare("SELECT user_id FROM sessions WHERE token = ? AND expires_at > ?")
-      .bind(token, Math.floor(Date.now() / 1000))
-      .first();
-  } catch {
-    return json({ error: "unauthorized" }, 401);
-  }
-  if (!user || !user.user_id) return json({ error: "unauthorized" }, 401);
+  const userId = await sessionUserId(env, token);
+  if (!userId) return json({ error: "unauthorized" }, 401);
 
   const secretKey = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
   const provider = deps.provider || env._provider || defaultProvider(secretKey);
   if (!provider || !secretKey) return json({ error: "keys_missing" }, 503);
 
   const site = String(env.NEXT_PUBLIC_SITE_URL || env.SHIPSITE_SITE_URL || "").replace(/\/+$/, "");
+  // Stripe's billing portal is addressed by the Stripe customer id, not our
+  // user id: resolve it from the buyer's latest paid checkout session.
+  let customerId = "";
+  try {
+    const rows = await db
+      .prepare(
+        `SELECT provider_order_id FROM orders_plans
+         WHERE project_id = ? AND user_id = ? AND status = 'fulfilled'
+         ORDER BY updated_at DESC LIMIT 5`
+      )
+      .bind(env.SHIPSITE_PROJECT_ID || "", userId)
+      .all();
+    for (const row of rows.results || []) {
+      try {
+        const s = await provider.retrieveCheckoutSession(row.provider_order_id);
+        if (s && s.customer) {
+          customerId = String(s.customer);
+          break;
+        }
+      } catch {
+        /* try the next order */
+      }
+    }
+  } catch {
+    customerId = "";
+  }
+  if (!customerId) return json({ error: "portal_unavailable" }, 404);
   let session;
   try {
     session = await provider.createPortalSession({
-      userId: user.user_id,
+      customerId,
       returnUrl: `${site}/pricing`,
-      projectId: env.SHIPSITE_PROJECT_ID || "",
     });
   } catch {
     session = null;
@@ -835,7 +961,7 @@ export async function handlePlan(request, env, session) {
 export function handlePayStatus(env) {
   const mode = envMode(env);
   const bound = Boolean(env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY);
-  const tierIds = Object.keys(TIERS).filter((id) => id !== "free");
+  const tierIds = ["restyle", "restyle-annual", "studio", "studio-annual", "day-pass"];
   return json({
     keysBound: bound,
     mode,

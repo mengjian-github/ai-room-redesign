@@ -303,6 +303,20 @@
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
       "publicExposure": true
+    },
+    {
+      "path": "/ai-room-decorator/",
+      "contentKey": "ai-room-decorator",
+      "title": "AI Room Decorator Guide: Recolor Your Room Photo's Walls Free",
+      "description": "What an AI room decorator actually does, what this free wall recoloring tool does, three walkthrough examples and when to hire a human decorator instead.",
+      "index": true,
+      "navLabel": "AI Room Decorator",
+      "lastModified": "2027-01-02",
+      "canonical": "/ai-room-decorator/",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true
     }
   ],
   "nav": [
@@ -325,6 +339,10 @@
     {
       "label": "Change Wall Color",
       "href": "/change-wall-color-in-photo/"
+    },
+    {
+      "label": "AI Room Decorator",
+      "href": "/ai-room-decorator/"
     }
   ],
   "navGroups": [],
@@ -1354,6 +1372,10 @@
         {
           "label": "Examples",
           "href": "/room-redesign-ai-examples/"
+        },
+        {
+          "label": "AI Room Decorator",
+          "href": "/ai-room-decorator/"
         }
       ]
     },

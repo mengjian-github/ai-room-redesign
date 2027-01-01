@@ -1,0 +1,107 @@
+{
+  "title": "AI Room Decorator Guide: Recolor Your Room Photo's Walls Free",
+  "description": "What an AI room decorator actually does, and how this free AI room decorator tool recolors the walls in your own photo in the browser — three walkthroughs, honest scope and FAQ. No sign-up.",
+  "h1": "AI Room Decorator: recolor your room photo's walls free",
+  "heroText": "An ai room decorator promises a new room from one photo. This page explains what that can honestly mean, and how the free editor on this site works as an ai room decorator tool for the one change that matters most when you are choosing paint: the wall color.\n\nThe editor recolors the walls in your own photograph, in your browser, with no sign-up and no upload. If you want to see whether sage green, dusty blue or terracotta suits your room before you buy a sample pot, this free ai room decorator approach answers that in about a minute.",
+  "ctas": [
+    {
+      "label": "Open the free wall color editor",
+      "href": "/#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-does",
+      "title": "What an ai room decorator actually does versus what this free tool does",
+      "body": "\"AI room decorator\" covers two very different things. Full-service platforms generate a whole new room — furniture moved, sofas replaced, lighting re-imagined — from one photo, usually on a paid plan and usually by sending your photo to a cloud model.\n\nThis site's ai room decorator tool does one job only: it recolors the walls in your own photo. You tap a wall, the tool builds a mask of that connected surface, you pick a color, and only the pixels inside the mask change. The photo never leaves your browser.",
+      "table": {
+        "caption": "Full AI room decorator platforms versus this site's free wall recoloring",
+        "columns": ["", "Full AI decorator platforms", "This free tool"],
+        "rows": [
+          { "cells": ["Changes", "Walls, furniture, layout, style", "Wall color inside a mask you confirm"] },
+          { "cells": ["Photo upload", "Usually sent to a cloud model", "Never leaves your browser"] },
+          { "cells": ["Account", "Sign-up typical", "None"] },
+          { "cells": ["Cost", "Credits, subscription or per-render", "Free"] },
+          { "cells": ["Best for", "Imagining a different room", "Choosing real paint for your actual room"] }
+        ]
+      }
+    },
+    {
+      "id": "honest-scope",
+      "title": "Honest scope: what this ai room decorator tool changes and what it does not",
+      "body": "This ai room decorator tool recolors the walls in your own photo. It does not move or replace furniture, it does not remove clutter, and it does not invent a room that is not yours.\n\nThat is a deliberate limit, not a missing feature. When you are deciding on paint, the question is how a color sits in your real light, next to your real sofa and floor. Because the tool keeps everything except the wall color exactly as photographed — the window light, the corner shadow, the texture — what you see is a fair preview of the painted room, not a fantasy render. If you want a whole new room imagined, this tool is not it; the paid restyling plan on the pricing page is the closest option here, and it is honest about what it generates."
+    },
+    {
+      "id": "walkthroughs",
+      "title": "Three walkthroughs with an ai room decorator tool: before, chosen color, after",
+      "body": "These are real worked cases on this site's editor, run on its sample room and on typical photos. Each one names the before color, the chosen color and what the after result keeps. If you want the same editor explained click by click, the [change wall color in a photo guide](/change-wall-color-in-photo/) goes deeper on the mask.",
+      "steps": [
+        {
+          "title": "Walkthrough 1 — living room: before warm beige, chosen sage green",
+          "body": "Open the free editor, select Try a sample room and pick Sage Green. Tap the upper half of the back wall. After: the wall turns sage while the window light on the left stays brighter and the corner stays darker — in our test the change covered just over 190,000 pixels at 1600×1066, concentrated on that wall."
+        },
+        {
+          "title": "Walkthrough 2 — bedroom: before cool gray, chosen dusty blue",
+          "body": "Start from a photo taken near the foot of the bed with your reading lamp on. Choose Dusty Blue and tap above the headboard. After: the soft lamp gradient still falls across the wall and the pillowcase still shows the room's real light color, so you can judge the blue at the distance you normally see it."
+        },
+        {
+          "title": "Walkthrough 3 — accent wall: before flat white, chosen deep terracotta",
+          "body": "Pick a view that includes a doorway or the corner of the adjoining wall. Select Terracotta and tap inside the wall. After: the ceiling line shadow keeps its original contrast, and if any color crosses onto the ceiling, undo and narrow the tolerance under More options, then fill small gaps with short strokes inside the wall."
+        }
+      ]
+    },
+    {
+      "id": "how-to-use",
+      "title": "How to use this ai room decorator tool: upload a photo, pick a wall color, get the result free",
+      "body": "No account, no upload, no payment: the whole loop runs in your browser.",
+      "steps": [
+        {
+          "title": "1. Open a photo",
+          "body": "Open the free wall color editor and choose a photo of your room — or press Try a sample room to start on the built-in sample."
+        },
+        {
+          "title": "2. Pick the wall and a color",
+          "body": "Tap the wall to select it, refine the edge with the brush and eraser if needed, then choose a swatch such as Sage Green or Deep Teal. Only the masked wall recolors."
+        },
+        {
+          "title": "3. Compare and export",
+          "body": "Pull the Before/After handle to check the change against the original, then export a watermark-free PNG. The result is free, with no sign-up, and the editor never uploads your photo anywhere."
+        }
+      ]
+    },
+    {
+      "id": "when-to-hire",
+      "title": "When to hire a human decorator and when an ai room decorator tool is enough",
+      "body": "Use a free ai room decorator tool when the decision in front of you is a color decision: which of two greens, whether one wall or three, how terracotta sits beside your sofa. It takes minutes and costs nothing.\n\nHire a human decorator when the job is bigger than color: layout, lighting design, built-ins, sourcing, trades and a budget that runs to thousands. A tool cannot measure your room, order samples or stand responsible for a contractor schedule — it answers the paint question so that you bring a decided brief to that conversation.",
+      "items": [
+        {
+          "title": "Tool is enough",
+          "body": "Choosing between two or three paint colors; previewing an accent wall; checking a color against existing furniture and light before buying a sample pot."
+        },
+        {
+          "title": "Human decorator earns their fee",
+          "body": "Re-planning the room, coordinating materials and trades, managing a renovation, or any project where a wrong guess costs more than a tin of paint."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "How accurate is an ai room decorator?",
+      "answer": "Accurate for color, because nothing is generated: the editor changes the hue of the real wall pixels while keeping their original light and shadow, so the preview matches how the painted wall will actually sit in the room. It cannot show a color at a different time of day — take a photo in the light you use the room in."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. The wall recoloring editor is free with no watermark and no usage limit. Paid options on this site cover whole-room restyling, not wall recoloring."
+    },
+    {
+      "question": "Do I need an account?",
+      "answer": "No. No sign-up, no email, no upload: your photo stays on your device and the export downloads straight from your browser."
+    },
+    {
+      "question": "Can it move or replace furniture?",
+      "answer": "No. It recolors walls only. Furniture, layout and lighting are untouched, which is what makes the preview honest."
+    }
+  ]
+}

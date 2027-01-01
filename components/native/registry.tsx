@@ -12,6 +12,7 @@ import PricingPage from "./PricingPage";
 import WallColorVisualizerPage from "./WallColorVisualizerPage";
 import ChangeWallColorInPhotoPage from "./ChangeWallColorInPhotoPage";
 import RoomRedesignAIExamplesPage from "./RoomRedesignAIExamplesPage";
+import AiRoomDecoratorPage from "./AiRoomDecoratorPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
 // merged per route from each accepted patch; hand edits are overwritten.
@@ -36,5 +37,6 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/wall-color-visualizer/": WallColorVisualizerPage,
   "/change-wall-color-in-photo/": ChangeWallColorInPhotoPage,
   "/room-redesign-ai-examples/": RoomRedesignAIExamplesPage,
+  "/ai-room-decorator/": AiRoomDecoratorPage,
 };
 

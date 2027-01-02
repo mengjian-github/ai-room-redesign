@@ -10,6 +10,8 @@ import { shareCard } from "../lib/share-card";
 // authoring agent registers its route components there; this platform file
 // stays pinned and only reads the map.
 import { nativeRoutes } from "./native/registry";
+import { PageShell, Sections, FaqBlock, paras } from "./native/Site";
+import { Section } from "./Layout";
 
 // One reload when a hashed chunk from the page's deploy is gone. The next deploy keeps those files; this covers the open tab.
 const CHUNK_RELOAD_SCRIPT = `(function(){try{var k="shipsite-chunk-reload:"+location.pathname;function once(){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}location.reload()}addEventListener("error",function(e){var t=e.target;if(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;if(String(t.src||t.href||"").indexOf("/_next/static/")>=0)once()},true);addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&(r.name==="ChunkLoadError"||/ChunkLoadError|Loading chunk .+ failed/.test(String((r&&r.message)||r))))once()})}catch(e){}})();`;
@@ -244,6 +246,22 @@ function pageConfig(config: SiteConfig): SiteConfig {
   };
 }
 
+/** The deterministic composition for a route no native component covers: the
+ * approved copy in the content file's own order, inside the site's shared
+ * chrome (components/native/registry.tsx: "An unregistered route renders the
+ * deterministic composition"). Server-only, no invented copy. */
+function DeterministicInterior({ content }: { content: PageContent }) {
+  return (
+    <PageShell>
+      <Section level={1} title={content.h1}>
+        {paras(content.heroText ?? "")}
+      </Section>
+      <Sections sections={content.sections ?? []} />
+      <FaqBlock faq={content.faq} />
+    </PageShell>
+  );
+}
+
 export function PageRenderer({ route, content, config, locale }: { route: Route; content: PageContent; config: SiteConfig; locale?: SiteLocale }) {
   const canonicalPath = config.routes.find((r) => r.path === route.path)?.canonical ?? route.path;
   const canonical = absoluteSiteUrl(canonicalPath);
@@ -269,9 +287,10 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // with the owner's connected accounts (.shipsite/plan/owner-accounts.md),
   // and QA measures the outcome.
   const NativeInterior = nativeRoutes[normalizeRoutePath(route.path)] ?? nativeRoutes[route.path];
-  if (route.coverageMode !== "redirect" && !NativeInterior) {
-    throw new Error(`native_route_missing:${route.path}`);
-  }
+  // A route without a native component prerenders its deterministic
+  // composition (its approved copy in the shared chrome) rather than failing
+  // the build: the registered route in lib/site-config.json is the source of
+  // truth for the page's existence, metadata and canonical.
   // No platform "Sources" strip under the page. It listed every link in the
   // copy under every page (Beat Maker: Soundation and Soundtrap under each
   // guide and the About; owner 2026-11-13: "source不应该显示在生成的站点上").
@@ -425,7 +444,9 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         {/* Nothing is stamped around the page: the skip link, the preview
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}
-        {NativeInterior ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} /> : null}
+        {NativeInterior
+          ? <NativeInterior route={route} content={content} config={pageConfig(renderConfig)} />
+          : <DeterministicInterior content={content} />}
       </body>
     </html>
   );

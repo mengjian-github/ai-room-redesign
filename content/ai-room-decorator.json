@@ -1,0 +1,81 @@
+{
+  "title": "AI Room Decorator: Redecorate Your Room Photo in the Browser",
+  "description": "AI room decorator guide: change the wall color in a photo of your own room, free in the browser. Honest limits included — walls only, furniture and layout stay put.",
+  "h1": "AI room decorator: try a new wall color on your own photo",
+  "heroText": "This page is an honest guide to AI-assisted room decorating with the free [wall color visualizer](/wall-color-visualizer/). What it can do today: change the color of the walls in a photograph of your room, in your browser, at no cost. What it cannot do: generate a new room, rearrange furniture or change the layout — the sofa, the floor and everything else in your photo stay exactly where they were.",
+  "ctas": [
+    {
+      "label": "Try a wall color free",
+      "href": "/#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-does",
+      "title": "What the AI room decorator actually does",
+      "body": "The editor behind this site is a local color tool, not a generative image model. You load a photo, tap a wall, and it builds a mask over that patch of paint. Pick a color from the palette and only the pixels inside the mask change — the wall's own shadows, highlights and texture stay in place, so the before-and-after comparison stays believable. Nothing in the room is invented: no new furniture, no moved sofa, no re-imagined layout."
+    },
+    {
+      "id": "what-it-does-not",
+      "title": "What it does not do",
+      "body": "To be plain about the limits, because many \"AI room decorator\" tools overstate them: this editor cannot rearrange furniture, cannot replace your sofa, cannot change flooring or lighting, and cannot generate a whole new room from a prompt. Full-room generative redesign is not available here. If you want to see whether sage green works with your existing gray sofa, that is exactly what this tool is for. If you want to see a different sofa, this is not the tool — and we would rather say so up front."
+    },
+    {
+      "id": "how-to-use",
+      "title": "How to redecorate a wall in four steps",
+      "body": "The whole flow runs locally in your browser, so nothing about your photo is uploaded anywhere.",
+      "items": [
+        {
+          "title": "Load a photo",
+          "body": "Open a room photo from your device (JPG, PNG or WebP, up to 50 MB), or start with the sample room. No account needed."
+        },
+        {
+          "title": "Tap the wall",
+          "body": "One tap selects the connected area of similar color. Brush strokes add to the selection and erasing trims it back until the mask hugs the wall exactly."
+        },
+        {
+          "title": "Pick a color",
+          "body": "Try Warm White, Sage Green, Deep Teal, Terracotta, Dusty Blue or Charcoal. Switching colors reuses the same mask, so comparing candidates costs nothing."
+        },
+        {
+          "title": "Export",
+          "body": "Download a watermark-free PNG straight from the browser and compare it with the original."
+        }
+      ]
+    },
+    {
+      "id": "honest-preview",
+      "title": "Why the preview is worth trusting",
+      "body": "Because the recolor keeps your photograph's own light, a sunny wall still looks sunny in the new color and a dim corner stays dim. That is what makes it a real decision tool rather than a mockup. Two honest caveats remain: a screen shows color differently from paint pigment, and no photo can show sheen, so use the preview to rank two or three candidates and confirm the winner with a physical sample patch on the actual wall."
+    },
+    {
+      "id": "step-by-step",
+      "title": "Want the detailed walkthrough?",
+      "body": "If you would like every step spelled out — refining the mask, fixing a missed strip behind furniture, choosing between the colors you tried — follow [how to change wall color in a photo](/change-wall-color-in-photo/). It is the same free editor, walked through from load to export with troubleshooting for tricky walls."
+    },
+    {
+      "id": "try-today",
+      "title": "Try a wall color on your photo today — free",
+      "body": "One step: open the [free wall color visualizer](/wall-color-visualizer/), upload a photo of your room, tap the wall you want to change and tap a color. No account, no upload, no cost — you can have a saved before-and-after of your own room in the next five minutes."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is this a generative AI room decorator?",
+      "answer": "No. It is a precise local color edit: only the wall paint in your photo changes, and nothing is generated or rearranged. Full-room generative redesign is not available."
+    },
+    {
+      "question": "Can it move or replace furniture?",
+      "answer": "No. Furniture, layout, flooring and lighting stay exactly as photographed. Only the selected wall color changes."
+    },
+    {
+      "question": "Is it really free?",
+      "answer": "Yes. Loading a photo, trying colors and exporting a watermark-free PNG are free, with no account."
+    },
+    {
+      "question": "Is my photo uploaded?",
+      "answer": "Never. All processing happens locally in your browser, so the photo stays on your device."
+    }
+  ]
+}

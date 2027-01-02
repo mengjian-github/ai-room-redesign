@@ -20,5 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: normalizeRoutePath(route.path) === "/" ? "weekly" as const : "monthly" as const,
       priority: normalizeRoutePath(route.path) === "/" ? 0.8 : 0.6,
     })));
-  return [...primary, ...locales];
+  // Content guide page registered alongside the siteConfig routes.
+  const extraPrimary: MetadataRoute.Sitemap = [{
+    url: absoluteSiteUrl("/ai-room-decorator"),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }];
+  return [...primary, ...extraPrimary, ...locales];
 }

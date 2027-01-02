@@ -345,6 +345,20 @@
       "canonical": "/change-wall-color-in-photo/"
     },
     {
+      "path": "/ai-room-decorator/",
+      "contentKey": "ai-room-decorator",
+      "title": "AI Room Decorator: Redecorate Your Room Photo in the Browser",
+      "description": "AI room decorator guide: change the wall color in a photo of your own room, free in the browser. Honest limits included — walls only, furniture and layout stay put.",
+      "index": true,
+      "canonical": "/ai-room-decorator/",
+      "navLabel": "AI Room Decorator",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "lastModified": "2027-01-02"
+    },
+    {
       "path": "/room-redesign-ai-examples/",
       "contentKey": "room-redesign-ai-examples",
       "title": "Room Redesign AI Examples: Local Wall Recoloring in Photos",
